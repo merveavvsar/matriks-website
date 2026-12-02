@@ -1,0 +1,74 @@
+{
+  "--Background Primary": {
+    "$type": "color",
+    "$value": "{White}"
+  },
+  "--Background Secondary": {
+    "$type": "color",
+    "$value": "{Grey.100}"
+  },
+  "--Background Muted": {
+    "$type": "color",
+    "$value": "{Grey.200}"
+  },
+  "--Background Primary - Muted": {
+    "$type": "color",
+    "$value": "{Grey.200}"
+  },
+  "--Primary Border": {
+    "$type": "color",
+    "$value": "{Grey.300}"
+  },
+  "--Text Primary": {
+    "$type": "color",
+    "$value": "{Grey.1100}"
+  },
+  "--Text Secondary": {
+    "$type": "color",
+    "$value": "{Grey.800}"
+  },
+  "--Text Muted": {
+    "$type": "color",
+    "$value": "{Grey.600}"
+  },
+  "--Primary": {
+    "$type": "color",
+    "$value": "{Blue.600}"
+  },
+  "--Primary (500-600)": {
+    "$type": "color",
+    "$value": "{Blue.600}"
+  },
+  "--Warning": {
+    "$type": "color",
+    "$value": "{Orange.600}"
+  },
+  "--Error": {
+    "$type": "color",
+    "$value": "{Red.600}"
+  },
+  "--Success": {
+    "$type": "color",
+    "$value": "{Green.500}"
+  },
+  "--Text Primary Inverted": {
+    "$type": "color",
+    "$value": "{White}"
+  },
+  "--Overlay": {
+    "$type": "color",
+    "$value": "#00000040"
+  },
+  "--Secondary Border": {
+    "$type": "color",
+    "$value": "{Grey.300- %50 opacity}"
+  },
+  "--Text Dimmed": {
+    "$type": "color",
+    "$value": "{Grey.500}"
+  },
+  "--Background Primary Inverse": {
+    "$type": "color",
+    "$value": "{Grey.1100}"
+  }
+}

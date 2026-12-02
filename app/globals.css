@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+/* Not: dev sunucusu (Turbopack) tokens.css değişikliğini her zaman fark etmiyor; yeni token görünmezse bu dosyayı kaydedin
+   ya da sunucuyu yeniden başlatın. Son token: blue-600-a15 */
+
+/* Semantic token'lar -> Tailwind utility'leri
+   ör. bg-background, text-foreground-secondary, border-primary-border, bg-primary */
+@theme inline {
+  --color-background: var(--background-primary);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-muted: var(--background-muted);
+  /* İkincil buton zemini (Figma "Background Primary - Muted"): koyu temada beyaz, açık temada Grey 200 */
+  --color-background-primary-muted: var(--background-primary-muted);
+  --color-background-translucent: var(--background-translucent);
+  --color-background-transparent: var(--background-transparent);
+  --color-background-inverse: var(--background-primary-inverse);
+  --color-primary-border: var(--primary-border);
+  --color-secondary-border: var(--secondary-border);
+  --color-foreground: var(--text-primary);
+  --color-foreground-secondary: var(--text-secondary);
+  --color-foreground-muted: var(--text-muted);
+  --color-foreground-inverted: var(--text-primary-inverted);
+  --color-foreground-dimmed: var(--text-dimmed);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-500-600);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --color-overlay: var(--overlay);
+  --color-strong: var(--strong);
+  --color-on-strong: var(--on-strong);
+  --color-strong-hover: var(--strong-hover);
+  --color-button: var(--button);
+  --color-on-button: var(--on-button);
+  --color-button-hover: var(--button-hover);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-progress-y: progress-y 7s linear forwards;
+  --animate-progress-x: progress-x 7s linear forwards;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+  /* Matriks AI yörüngeleri: halka kendi merkezinde döner (süre ve yön bileşende) */
+  --animate-orbit: orbit 60s linear infinite;
+  /* Hero başlığında vurgulanan kelimenin altındaki renkli çizgi: renk bandı soldan sağa kayar */
+  --animate-underline-shimmer: underline-shimmer 4s ease-in-out infinite;
+  /* Hero girişi (xAI örneği): kelimeler soluk, hafif aşağıda, eğik ve bulanık başlayıp yerine oturur */
+  /* fill-mode backwards: animasyon bitince filter/transform elemandan kalkar; "both" son karedeki blur(0)'ı kalıcı
+     bırakıyordu, bu da metin ve butonları ayrı bir katmanda hafif bulanık çizdiriyordu */
+  --animate-hero-word: hero-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-hero-fade: hero-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+
+  /* Yıldızlar (hero ve Matriks AI; referans video): yukarıdan uzun bir çizgi gibi düşüp yerine oturur, bir süre parlar,
+     söner ve döngü tekrar eder (kullanıcı isteği: düşme animasyonu sürekli). Süre ve gecikme bileşende yıldız başına */
+  --animate-star-rain: star-rain 6s cubic-bezier(0.22, 1, 0.36, 1) infinite backwards;
+  --animate-hero-star-twinkle: hero-star-twinkle 3s ease-in-out infinite;
+
+  @keyframes star-rain {
+    0% {
+      opacity: 0;
+      transform: translateY(-140px) scaleY(10);
+    }
+    6% {
+      opacity: 1;
+    }
+    24% {
+      opacity: 1;
+      transform: none;
+    }
+    80% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-star-twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.7);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes hero-word {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em) skewX(-10deg);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes progress-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes progress-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes underline-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Başlık ve ana yazı fontu: Inter (kullanıcı isteği, 2026-10-22; önceden Geist, ondan önce başlıklarda Beaufont Pro).
+     Geist Mono (--font-mono) değişmedi */
+  --font-heading: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Temaya göre değişen vurgu renkleri (sadece token renklerine işaret ediyor):
+   koyu temada açık, açık temada koyu. Navbar ve butonlar bunları kullanıyor ki
+   açık (inverse) bölümlerin üzerinde de doğru görünsünler.
+   Yarı saydam / saydam zemin: yeni token setinde (2026-10-26) opaklık varyantları yok; zemin renginden türetiliyor
+   (koyu temada %50, açık temada %20 opak; saydam olan geçişlerde griye kaymasın diye zeminin kendisinin %0'ı). */
+:root,
+[data-theme="default"] {
+  --strong: var(--color-grey-100);
+  --on-strong: var(--color-grey-1100);
+  --strong-hover: var(--color-grey-300);
+  /* Ana buton: koyu temada açık gri */
+  --button: var(--color-grey-100);
+  --on-button: var(--color-grey-1100);
+  --button-hover: var(--color-grey-300);
+  --background-translucent: color-mix(in srgb, var(--background-primary) 50%, transparent);
+  --background-transparent: color-mix(in srgb, var(--background-primary) 0%, transparent);
+}
+
+[data-theme="inverse"] {
+  /* Açık temanın Text Primary rengiyle aynı (Grey 1100) */
+  --strong: var(--color-grey-1100);
+  --on-strong: var(--color-grey-100);
+  --strong-hover: var(--color-grey-900);
+  /* Ana buton: açık temada marka rengi (--primary) */
+  --button: var(--primary);
+  --on-button: var(--color-white);
+  --button-hover: var(--color-blue-700);
+  --background-translucent: color-mix(in srgb, var(--background-primary) 20%, transparent);
+  --background-transparent: color-mix(in srgb, var(--background-primary) 0%, transparent);
+}
+
+:root {
+  /* Üst kısım: piyasa verileri şeridi (39px; Figma 5892:7227: 10 + 18 + 10 + 1px çizgi) + navbar satırı (64px); sayfalardaki üst boşluklar --nav-height'a göre */
+  --ticker-height: 39px;
+  --nav-height: calc(64px + var(--ticker-height));
+  /* Navbar'ın o an görünen yüksekliği (Navbar günceller: tam / kompakt / gizli); yapışkan tablo başlıkları buna göre */
+  --nav-offset: var(--nav-height);
+  --container-padding: 40px;
+  /* Bölümler arası boşluk */
+  --section-gap: 200px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    /* Telefonda piyasa şeridi gizli */
+    --ticker-height: 0px;
+    --nav-height: 64px;
+    --container-padding: 16px;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-normal;
+  }
+
+  /* Geist Mono her yerde Regular (kullanıcı isteği): kalın bir kapsayıcının içinde de kalınlaşmasın */
+  .font-mono {
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary-500-600);
+    outline-offset: 3px;
+  }
+}
+
+/* Lenis (smooth scroll) önerilen stiller */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Qodi sohbet sayfasının kaydırma çubuğu (Figma "Scroll"): 6px, Text Dimmed, tam yuvarlak, sağ kenardan 2px içeride,
+   ray yok. Chrome / Safari: ::-webkit-scrollbar (10px alan, 2px saydam kenar); Firefox: ince çubuk + renk */
+.qodi-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+.qodi-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.qodi-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: var(--text-dimmed) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .qodi-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-dimmed) transparent;
+  }
+}
+
