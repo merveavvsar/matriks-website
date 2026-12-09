@@ -78,13 +78,16 @@ const productsFeature: MenuFeature = {
   image: "/images/nav/zirve-2026.jpg",
 };
 
-// TODO: Linkler geçici
+// Eğitim menüsü (kullanıcı isteği): Eğitici videolar, Blog ve Sık sorulan sorular /egitim altındaki sayfalara gider.
+// TODO: Yardım dökümanları ve Destek sayfaları henüz yok, linkler geçici
 const educationGroup: MenuGroup = {
   label: "Eğitim içerikleri",
   items: [
-    { title: "Eğitim", href: "#egitim" },
-    { title: "YouTube videoları", href: "#youtube-videolari" },
-    { title: "Blog", href: "#blog" },
+    { title: "Eğitici videolar", href: "/egitim/egitici-videolar" },
+    { title: "Blog", href: "/egitim/blog" },
+    { title: "Sık sorulan sorular", href: "/egitim/sikca-sorulan-sorular" },
+    { title: "Yardım Dökümanları", href: "#yardim-dokumanlari" },
+    { title: "Destek", href: "#destek" },
   ],
 };
 

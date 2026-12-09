@@ -72,10 +72,10 @@ export const footerColumns: FooterColumn[] = [
       {
         items: [
           { title: "Yardım dokümanı", href: "#yardim-dokumantasyonu" },
-          { title: "Eğitici videolar", href: "#egitici-videolar" },
-          { title: "Blog", href: "#blog" },
+          { title: "Eğitici videolar", href: "/egitim/egitici-videolar" },
+          { title: "Blog", href: "/egitim/blog" },
           { title: "Youtube kanalı", href: "#youtube" },
-          { title: "Sık sorulan sorular", href: "#sss" },
+          { title: "Sık sorulan sorular", href: "/egitim/sikca-sorulan-sorular" },
         ],
       },
       {
