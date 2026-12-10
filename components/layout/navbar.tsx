@@ -364,6 +364,8 @@ export function Navbar({
                                     <a
                                       href={item.href}
                                       onClick={() => setOpen(false)}
+                                      // Site dışı bağlantılar (Yatırımcı ilişkileri: KAP, MKK) yeni sekmede
+                                      {...(/^https?:/.test(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                                       className="block py-2 text-sm leading-[22px] text-foreground transition-colors hover:text-strong"
                                     >
                                       {item.title}

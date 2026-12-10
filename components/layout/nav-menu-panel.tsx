@@ -48,6 +48,8 @@ export function NavMenuPanel({ id, menu, open, onPointerEnter, onPointerLeave, o
                   <a
                     href={item.href}
                     onClick={onNavigate}
+                    // Site dışı bağlantılar (Yatırımcı ilişkileri: KAP, MKK) yeni sekmede
+                    {...(/^https?:/.test(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="text-sm leading-[19px] font-medium tracking-[-0.14px] text-foreground transition-colors hover:text-foreground-muted"
                   >
                     {item.title}

@@ -1,0 +1,39 @@
+/* Kurumsal sekme geçişi (components/kurumsal/kurumsal-content.tsx, React ViewTransition). Çıkış hızlı (180ms), giriş
+   daha yumuşak ve çıkış bitince başlar: eski içerik yenisiyle yarışmaz. Zamanlama hero girişindeki eğriyle aynı */
+::view-transition-old(.kurumsal-exit) {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both kurumsal-out;
+}
+::view-transition-new(.kurumsal-enter) {
+  animation: 560ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both kurumsal-in;
+}
+@keyframes kurumsal-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+    filter: blur(4px);
+  }
+}
+@keyframes kurumsal-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+  }
+}
+
+/* Sekmeler ekran görüntüsüyle soluklaşmasın: eski görüntü gizlenir, yenisi canlı ve animasyonsuz kalır (seçili zemin
+   framer-motion ile kayar) */
+::view-transition-old(kurumsal-tabs) {
+  display: none;
+}
+::view-transition-new(kurumsal-tabs) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

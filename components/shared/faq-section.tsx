@@ -7,9 +7,10 @@ export type FaqItem = { question: string; answer: string };
 
 type FaqSectionProps = {
   id?: string;
-  title: string;
+  /** Gömülü görünümde (bare) kullanılmaz */
+  title?: string;
   /** Başlığın sağındaki kısa metin; sonunda link */
-  description: string;
+  description?: string;
   link?: { label: string; href: string };
   items: FaqItem[];
   /** Yeni tasarım (Figma 5493:50354): başlık ve metin ortalı, 960px'lik ortalı liste, numarasız, sorular Medium */
@@ -18,6 +19,9 @@ type FaqSectionProps = {
   gap?: number;
   /** Ortalı görünümde liste genişliği (px; varsayılan 960, IQx sayfası 900) */
   listWidth?: number;
+  /** Yalnızca soru listesi (başlık, metin ve bölüm boşlukları yok): bir sayfanın içine gömülür (Yatırımcı ilişkileri SSS).
+   *  Ortalı görünümün satırları, tam genişlik */
+  bare?: boolean;
   className?: string;
 };
 
@@ -41,53 +45,20 @@ export function FaqSection({
   centered,
   gap = 60,
   listWidth = 960,
+  bare,
   className,
 }: FaqSectionProps) {
   const [open, setOpen] = useState<number | null>(null);
   const baseId = useId();
+  // Gömülü görünüm ortalı görünümün satırlarını kullanır
+  if (bare) centered = true;
 
-  return (
-    <section
-      id={id}
-      className={cn("bg-background px-(--container-padding) py-28 text-foreground md:py-[200px]", className)}
-    >
-      <div
-        className={cn("mx-auto flex w-full max-w-[1232px] flex-col gap-12", centered ? "md:gap-(--faq-gap)" : "md:gap-20")}
-        style={centered ? ({ "--faq-gap": `${gap}px` } as React.CSSProperties) : undefined}
-      >
-        <div
-          className={cn(
-            "flex flex-col gap-4",
-            centered ? "items-center gap-5 text-center" : "md:flex-row md:items-end md:justify-between"
-          )}
+  // Soru listesi: tam bölümde başlığın altında, gömülü görünümde (bare) tek başına
+  const list = (
+        <ul
+          className={cn(centered && "mx-auto w-full", bare && className)}
+          style={centered && !bare ? { maxWidth: listWidth } : undefined}
         >
-          <h2
-            className={cn(
-              "text-[34px] leading-[1.15] tracking-[-0.8px] text-foreground md:text-[46px] md:leading-[54px] md:tracking-[-1px]",
-              centered ? "font-semibold" : "font-normal"
-            )}
-          >
-            {title}
-          </h2>
-          <p
-            className={cn(
-              "text-[15px] leading-5 tracking-[-0.15px] text-foreground-muted",
-              !centered && "md:text-right"
-            )}
-          >
-            {description}
-            {link && (
-              <>
-                {" "}
-                <a href={link.href} className="font-semibold text-primary transition-opacity hover:opacity-80">
-                  {link.label}
-                </a>
-              </>
-            )}
-          </p>
-        </div>
-
-        <ul className={cn(centered && "mx-auto w-full")} style={centered ? { maxWidth: listWidth } : undefined}>
           {items.map((item, i) => {
             const isOpen = open === i;
             const panelId = `${baseId}-${i}`;
@@ -158,6 +129,52 @@ export function FaqSection({
             );
           })}
         </ul>
+  );
+
+  if (bare) return list;
+
+  return (
+    <section
+      id={id}
+      className={cn("bg-background px-(--container-padding) py-28 text-foreground md:py-[200px]", className)}
+    >
+      <div
+        className={cn("mx-auto flex w-full max-w-[1232px] flex-col gap-12", centered ? "md:gap-(--faq-gap)" : "md:gap-20")}
+        style={centered ? ({ "--faq-gap": `${gap}px` } as React.CSSProperties) : undefined}
+      >
+        <div
+          className={cn(
+            "flex flex-col gap-4",
+            centered ? "items-center gap-5 text-center" : "md:flex-row md:items-end md:justify-between"
+          )}
+        >
+          <h2
+            className={cn(
+              "text-[34px] leading-[1.15] tracking-[-0.8px] text-foreground md:text-[46px] md:leading-[54px] md:tracking-[-1px]",
+              centered ? "font-semibold" : "font-normal"
+            )}
+          >
+            {title}
+          </h2>
+          <p
+            className={cn(
+              "text-[15px] leading-5 tracking-[-0.15px] text-foreground-muted",
+              !centered && "md:text-right"
+            )}
+          >
+            {description}
+            {link && (
+              <>
+                {" "}
+                <a href={link.href} className="font-semibold text-primary transition-opacity hover:opacity-80">
+                  {link.label}
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+
+        {list}
       </div>
     </section>
   );
