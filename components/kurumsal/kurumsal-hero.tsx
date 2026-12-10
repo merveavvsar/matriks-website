@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { kurumsalHero, kurumsalTabs } from "@/lib/kurumsal";
+import { kurumsalHero, kurumsalTabs, type KurumsalTab } from "@/lib/kurumsal";
 import { cn } from "@/lib/utils";
 
 // Kurumsal sayfalarının (Matriks'e bakış, Basında biz, Kilometre taşları, İletişim) ortak üst alanı: dağ sahnesi, slogan
@@ -105,24 +105,43 @@ export function MountainScene({ children }: { children: React.ReactNode }) {
 // Hero: zemini şeffaf (arkada dağ sahnesi). Ekran boyunda değil, içeriği kadar yüksek + dağın zirvesinin göründüğü
 // pay. Yazı hiyerarşisi IQx hero'su gibi (components/iqx/iqx-hero.tsx): etiket yok; büyük başlık (slogan, 57/62
 // SemiBold, iki satır; kelimeler ana sayfa hero'su gibi bulanık ve eğik başlayıp sırayla yerine oturur), 16px altında
-// alt metin (16/21 Medium), 32px altında sayfa sekmeleri. Kaydırınca yazı yukarı kayıp soluklaşır
-export function KurumsalHero() {
+// alt metin (16/21 Medium), 32px altında sayfa sekmeleri. Kaydırınca yazı yukarı kayıp soluklaşır.
+// Başlık, alt metin ve sekmeler Kariyer düzeninde de kullanılır (app/kariyer/(sekmeler)/layout.tsx); verilmezse Kurumsal.
+// align="left": yazı ve sekmeler sola yaslı, 1232px'lik alanda (Kariyer: sağ tarafta kapı sahnesine yer açılır); masaüstünde
+// yazı biraz daha aşağıdan başlar
+export function KurumsalHero({
+  title = kurumsalHero.title,
+  subtitle = kurumsalHero.subtitle,
+  tabs = kurumsalTabs,
+  label = "Kurumsal sayfalar",
+  align = "center",
+}: {
+  title?: string[];
+  subtitle?: string;
+  tabs?: KurumsalTab[];
+  label?: string;
+  align?: "center" | "left";
+} = {}) {
+  const left = align === "left";
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const pathname = usePathname();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const textY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-  const words = kurumsalHero.title.map((line) => line.split(" "));
+  const words = title.map((line) => line.split(" "));
   const afterTitle = TITLE_DELAY + words.flat().length * WORD_STAGGER;
 
   return (
     <section ref={ref} className="relative flex h-[620px] flex-col text-foreground md:h-[620px] lg:h-[min(72vh,700px)] lg:min-h-[600px]">
       <motion.div
         style={reduce ? undefined : { y: textY, opacity: textOpacity }}
-        className="mx-auto flex w-full max-w-[1080px] flex-col items-center gap-8 px-(--container-padding) pt-[calc(var(--nav-height)+40px)] text-center md:pt-[calc(var(--nav-height)+64px)]"
+        className={cn(
+          "mx-auto flex w-full flex-col gap-8 px-(--container-padding) pt-[calc(var(--nav-height)+40px)] md:pt-[calc(var(--nav-height)+64px)]",
+          left ? "max-w-[1232px] items-start text-left lg:pt-[calc(var(--nav-height)+140px)] xl:px-0" : "max-w-[1080px] items-center text-center"
+        )}
       >
-        <div className="flex flex-col items-center gap-4">
+        <div className={cn("flex flex-col gap-4", left ? "items-start" : "items-center")}>
           <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-1px] md:text-[57px] md:leading-[62px]">
             {words.map((line, l) => {
               const offset = words.slice(0, l).reduce((n, prev) => n + prev.length, 0);
@@ -148,7 +167,7 @@ export function KurumsalHero() {
             className="max-w-[680px] animate-hero-fade text-[15px] leading-[21px] font-medium tracking-[-0.16px] text-foreground-secondary motion-reduce:animate-none md:text-base"
             style={{ animationDelay: `${afterTitle}ms` }}
           >
-            {kurumsalHero.subtitle}
+            {subtitle}
           </p>
         </div>
 
@@ -157,12 +176,12 @@ export function KurumsalHero() {
             görüntüsüyle soluklaşmasın diye kendi adlarıyla geçişin dışında tutulur; kayan zemin canlı görünür.
             scroll={false}: sekmeler hero'da olduğundan geçişte sayfa yerinde kalır, içerik sekmelerin altında değişir */}
         <nav
-          aria-label="Kurumsal sayfalar"
+          aria-label={label}
           className="animate-hero-fade motion-reduce:animate-none [view-transition-name:kurumsal-tabs]"
           style={{ animationDelay: `${afterTitle + 150}ms` }}
         >
-          <ul className="flex flex-wrap justify-center gap-3">
-            {kurumsalTabs.map((tab) => {
+          <ul className={cn("flex flex-wrap gap-3", left ? "justify-start" : "justify-center")}>
+            {tabs.map((tab) => {
               const selected = pathname === tab.href;
               return (
                 <li key={tab.href}>

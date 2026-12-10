@@ -119,8 +119,8 @@ const contactGroups: MenuGroup[] = [
   {
     label: "Kariyer",
     items: [
-      { title: "Matriks’te hayat", href: "#matrikste-hayat" },
-      { title: "Açık pozisyonlar", href: "#acik-pozisyonlar" },
+      { title: "Matriks’te hayat", href: "/kariyer/matrikste-hayat" },
+      { title: "Açık pozisyonlar", href: "/kariyer/acik-pozisyonlar" },
     ],
   },
 ];

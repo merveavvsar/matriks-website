@@ -25,7 +25,7 @@ export const footerColumns: FooterColumn[] = [
           { title: "Borsa bilgileri", href: "/yatirimci-iliskileri" },
           { title: "Kurumsal yönetim", href: "/yatirimci-iliskileri/kurumsal-yonetim" },
           { title: "Faaliyet raporları", href: "/yatirimci-iliskileri/faaliyet-raporlari" },
-          { title: "Kariyer", href: "#kariyer" },
+          { title: "Kariyer", href: "/kariyer" },
         ],
       },
       {
