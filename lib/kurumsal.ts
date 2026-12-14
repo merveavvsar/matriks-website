@@ -10,8 +10,11 @@ export const kurumsalTabs: KurumsalTab[] = [
   { label: "İletişim", href: "/kurumsal/iletisim" },
 ];
 
-// Başlık kullanıcının verdiği slogan (satır satır); alt metin mevcut sitedeki Kısaca Matriks metninden özetlendi
+// Başlık ve alt metin "Kısaca Matriks" içerik dokümanından (Word, 2026-12-14); bütün Kurumsal sekmelerinde ortak.
+// Dokümandaki iki buton eklenmedi (kullanıcı kararı: hero'da sekmeler var); başlık sonundaki nokta sitedeki diğer
+// başlıklar gibi kaldırıldı
 export const kurumsalHero = {
-  title: ["Türkiye’nin öncü finansal", "teknoloji şirketi Matriks"],
-  subtitle: "2003’ten bu yana veri, analiz ve işlem teknolojileriyle sermaye piyasalarının yanındayız.",
+  title: ["Sermaye piyasalarının", "arkasındaki teknoloji"],
+  subtitle:
+    "2003’ten bu yana veri, analiz, işlem ve risk yönetiminde uçtan uca çözümler geliştiriyoruz. Bankalar, aracı kurumlar ve yatırımcılar piyasaya Matriks teknolojisiyle bağlanıyor.",
 };

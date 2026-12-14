@@ -6,7 +6,7 @@ export type OverviewService = {
   title: string;
   description: string;
   /** Kartın bilgi paneli (bileşende eşlenir) */
-  kind: "data" | "platforms" | "corporate" | "algo" | "ai";
+  kind: "data" | "platforms" | "corporate" | "algo" | "ai" | "services";
 };
 
 export const overviewIntro = {
@@ -34,31 +34,102 @@ export const overviewFirsts: OverviewFirst[] = [
   },
 ];
 
-// Hizmetler: başlıklar ve açıklamalar Figma yorumlarından (Öykü, 2026-12-07)
+// Beş ürün segmenti (hizmet kartları): başlık ve metinler "Kısaca Matriks" içerik dokümanından (Word, 2026-12-14);
+// kart tasarımı aynı kaldı. Algoritmik işlem ve yapay zekâ tek segment (kod paneli); kurumsal servisler için bildirim
+// paneli eklendi
+export const overviewServicesHeading = {
+  title: "Veriden işleme, tek bir ekosistem",
+  description: "Bugün Matriks’in faaliyetleri beş ana ürün segmentinde toplandı.",
+};
+
 export const overviewServices: OverviewService[] = [
   {
-    title: "Veri ve İçerik Servisleri",
-    description: "Anlık piyasa verisi, haberler ve ekonomik takvim, API ya da XML ile doğrudan kendi sistemlerinizde.",
+    title: "Veri ve içerik dağıtımı",
+    description: "Türkiye ve dünya piyasalarının verisi, haberi ve yorumu; anlık ve tek ekranda.",
     kind: "data",
   },
   {
-    title: "Bireysel Ürünler",
-    description: "Masaüstü, web ve mobilde bireysel ve profesyonel yatırımcılar için analiz ve işlem platformları.",
+    title: "Bireysel işlem ve analiz platformları",
+    description: "Masaüstü, web ve mobilde analiz edin, karar verin, işlem yapın.",
     kind: "platforms",
   },
   {
-    title: "Kurumsal Çözümler",
-    description: "Emir yönetimi, risk, teminat ve takas için aracı kurumlara özel, uçtan uca bir altyapı.",
-    kind: "corporate",
-  },
-  {
-    title: "Algoritmik İşlem",
-    description: "Stratejinizi kodlayın ya da hazır bir şablonla başlayın; gerisini algoritma halletsin.",
+    title: "Algoritmik işlem ve yapay zekâ",
+    description: "Mikrosaniye seviyesinde HFT altyapısı ve yapay zekâ destekli ürünler.",
     kind: "algo",
   },
   {
-    title: "Yapay Zeka",
-    description: "Merak ettiğinizi sorun; yapay zeka veriyi tarasın, yorumlasın ve size özetlesin.",
-    kind: "ai",
+    title: "Kurumsal emir, risk ve takas çözümleri",
+    description: "Aracı kurum ve bankalar için OMS, FIX Gateway ve portföy risk yönetimi.",
+    kind: "corporate",
+  },
+  {
+    title: "Kurumsal servisler, içerik ve bildirim yönetimi",
+    description: "Kurumların kendi kanallarına içerik, servis ve anlık bildirim altyapısı.",
+    kind: "services",
   },
 ];
+
+// --- Aşağıdaki bölümler "Kısaca Matriks" içerik dokümanıyla eklendi (Word, 2026-12-14) ---
+
+export type OverviewStrength = { title: string; text: string };
+
+export const overviewStrengths = {
+  title: "Bizi farklı kılanlar",
+  items: [
+    {
+      title: "Kendi teknolojimiz",
+      text: "Ürünlerimizi İTÜ ARI Teknokent’teki Ar-Ge ekibimizle uçtan uca kendimiz geliştiriyoruz.",
+    },
+    {
+      title: "Yerel pazar lideri",
+      text: "Finansal veri analizi ve işlem platformlarında global rakiplerimize rağmen Türkiye pazarının lideriyiz.",
+    },
+    {
+      title: "İş ortağı yaklaşımı",
+      text: "Sermaye piyasası paydaşlarını ve yatırımcıları müşteri değil, iş ortağı olarak görüyoruz.",
+    },
+  ] satisfies OverviewStrength[],
+};
+
+// Çalıştığımız borsalar (ana sayfadaki gibi kayan şerit). Logolar henüz yok (projede yalnızca Borsa İstanbul var);
+// şimdilik adlarla. "Güvenilir veri ortakları" etiketi kullanıcı revizesiyle kaldırıldı (2026-12-14)
+export const overviewPartners = {
+  title: "Dünyanın önde gelen borsalarıyla çalışıyoruz",
+  names: [
+    "Borsa İstanbul",
+    "CME Group",
+    "Deutsche Börse",
+    "ICE",
+    "NYSE",
+    "Nasdaq",
+    "Interactive Data",
+    "Dow Jones",
+    "S&P",
+    "FTSE",
+    "Haber ajansları",
+  ],
+};
+
+export type OverviewCta = { eyebrow: string; title: string; text: string; label: string; href: string };
+
+// Bireysel ürünlerin ayrı sayfası yok; şimdilik ana sayfadaki Ürünlerimiz bölümü
+export const overviewClosing = {
+  title: "Yatırımcı ya da kurum; piyasaya Matriks ile bağlanın",
+  items: [
+    {
+      eyebrow: "Bireysel",
+      title: "Yatırımcılar için",
+      text: "Piyasayı anlık takip edin, analiz edin; işleminizi masaüstü, web ya da mobilden yapın.",
+      label: "Bireysel ürünleri keşfedin",
+      href: "/#urunlerimiz",
+    },
+    {
+      eyebrow: "Kurumsal",
+      title: "Kurumlar için",
+      text: "Aracı kurum ve bankalar için emir, risk ve takas altyapısını birlikte kuralım.",
+      label: "İletişime geçin",
+      href: "/kurumsal/iletisim",
+    },
+  ] satisfies OverviewCta[],
+};

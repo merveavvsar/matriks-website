@@ -1,7 +1,22 @@
 import type { Metadata } from "next";
 import { KurumsalContent } from "@/components/kurumsal/kurumsal-content";
-import { OverviewFirsts, OverviewIntro, OverviewServices } from "@/components/kurumsal/overview";
-import { overviewFirsts, overviewIntro, overviewServices } from "@/lib/matrikse-bakis";
+import {
+  OverviewClosing,
+  OverviewFirsts,
+  OverviewIntro,
+  OverviewPartners,
+  OverviewServices,
+  OverviewStrengths,
+} from "@/components/kurumsal/overview";
+import {
+  overviewClosing,
+  overviewFirsts,
+  overviewIntro,
+  overviewPartners,
+  overviewServices,
+  overviewServicesHeading,
+  overviewStrengths,
+} from "@/lib/matrikse-bakis";
 
 export const metadata: Metadata = {
   title: "Matriks’e bakış — Matriks",
@@ -16,6 +31,8 @@ export const metadata: Metadata = {
 // Figma yorumlarından (2026-12-07).
 // Figma tasarımı yok; akış koyu (dağ sahnesi: hero + Kısaca Matriks) → koyu (ilkler) → açık (hizmetler), diğer sayfalardaki gibi
 // bölüm bazında data-theme ile. Slogan kullanıcının isteğiyle eklendi.
+// "Kısaca Matriks" içerik dokümanı (Word, 2026-12-14): hero metni ve beş segment kartının içeriği değişti (tasarım aynı);
+// hizmetlerin altına Bizi farklı kılanlar, Güvenilir veri ortakları ve kapanış eklendi.
 // Navbar koyu (Veri servisleri sayfasındaki gibi; app/kurumsal/(sekmeler)/layout.tsx)
 export default function OverviewPage() {
   return (
@@ -26,11 +43,10 @@ export default function OverviewPage() {
       <div data-scene-end />
       <OverviewFirsts title="Matriks ile Türkiye’nin ilkleri" items={overviewFirsts} />
       <div data-theme="inverse" className="bg-background">
-        <OverviewServices
-          title="Uçtan uca finansal teknoloji çözümleri"
-          description="Veriyi toplamaktan yatırımcının ekranına ulaştırmaya kadar her adımı kendi teknolojimizle yönetiyoruz."
-          items={overviewServices}
-        />
+        <OverviewServices {...overviewServicesHeading} items={overviewServices} />
+        <OverviewStrengths {...overviewStrengths} />
+        <OverviewPartners {...overviewPartners} />
+        <OverviewClosing {...overviewClosing} />
       </div>
     </KurumsalContent>
   );

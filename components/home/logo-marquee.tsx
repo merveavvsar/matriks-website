@@ -3,10 +3,11 @@ import { cn } from "@/lib/utils";
 
 export type MarqueeLogo = {
   name: string;
-  /** Logo dosyası (public/ altından); olduğu gibi, renkleri değişmeden gösterilir */
-  src: string;
-  width: number;
-  height: number;
+  /** Logo dosyası (public/ altından); olduğu gibi, renkleri değişmeden gösterilir. Yoksa hücrede adı yazılır
+   * (logosu henüz gelmemiş kurumlar için; Matriks'e bakış veri ortakları) */
+  src?: string;
+  width?: number;
+  height?: number;
 };
 
 // Kayan logo şeridi (Figma "Section: Logo" 5656:78600; çizgili ızgara görünümü kullanıcı isteği, 2026-11-18): üstte
@@ -29,15 +30,22 @@ export function LogoMarquee({ logos, title, className }: { logos: MarqueeLogo[];
             aria-hidden={i >= logos.length || undefined}
             className="flex h-[120px] w-[160px] shrink-0 items-center justify-center border-r border-secondary-border md:h-[180px] md:w-[226px]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={logo.src}
-              alt={logo.name}
-              width={logo.width}
-              height={logo.height}
-              className="block max-w-none"
-              style={{ width: logo.width, height: logo.height }}
-            />
+            {logo.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logo.src}
+                alt={logo.name}
+                width={logo.width}
+                height={logo.height}
+                className="block max-w-none"
+                style={{ width: logo.width, height: logo.height }}
+              />
+            ) : (
+              // Logo yerine ad: logolar gibi soluk gri (Foreground Muted), 20/28 SemiBold
+              <span className="px-4 text-center text-[17px] leading-[22px] font-semibold tracking-[-0.17px] whitespace-nowrap text-foreground-muted md:text-xl md:leading-7">
+                {logo.name}
+              </span>
+            )}
           </span>
         ))}
       </Marquee>

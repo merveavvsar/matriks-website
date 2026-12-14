@@ -12,7 +12,10 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { CardLight, FIRST_COLORS, TravellingLight } from "@/components/kurumsal/firsts-light";
-import type { OverviewFirst, OverviewService } from "@/lib/matrikse-bakis";
+import Link from "next/link";
+import { LogoMarquee } from "@/components/home/logo-marquee";
+import { buttonVariants } from "@/components/ui/button";
+import type { OverviewCta, OverviewFirst, OverviewService, OverviewStrength } from "@/lib/matrikse-bakis";
 import { cn } from "@/lib/utils";
 
 // Matriks'e bakış sayfasının bölümleri. Figma tasarımı henüz yok: ölçüler, yazı stilleri ve hareketler mevcut sayfalardan
@@ -551,6 +554,24 @@ function ServicePanel({ kind }: { kind: OverviewService["kind"] }) {
           </span>
         </div>
       );
+    case "services":
+      // Kurumun kendi kanallarına giden anlık bildirim: başlık, kısa içerik ve gönderildiği kanallar (Kurumsal servisler,
+      // içerik ve bildirim yönetimi). Düzen diğer panellerle aynı: başlık, satırlar, altta durum
+      return (
+        <div className={cn(PANEL, "flex flex-col gap-2.5")}>
+          <PanelHeader>Bildirim</PanelHeader>
+          <span className="truncate text-foreground">Temettü ödemesi hesabınızda</span>
+          {[
+            ["Mobil uygulama", "İletildi"],
+            ["Web", "İletildi"],
+          ].map(([k, v]) => (
+            <span key={k} className="flex justify-between gap-6">
+              <span>{k}</span>
+              <span>{v}</span>
+            </span>
+          ))}
+        </div>
+      );
   }
 }
 
@@ -639,6 +660,90 @@ export function OverviewServices({
               className={cn(i === items.length - 1 && "sm:col-span-2 lg:col-span-1")}
             >
               <ServiceCard item={item} />
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// --- "Kısaca Matriks" içerik dokümanıyla eklenen bölümler (Word, 2026-12-14). Figma tasarımı yok; hizmetlerin
+// devamında açık temada, aynı 1232px alan, yazı stilleri (H2, BODY) ve Reveal hareketiyle ---
+
+/**
+ * Bizi farklı kılanlar: solda başlık, sağda üç madde (masaüstünde yan yana). Madde: üstte 1px çizgi, başlık
+ * (24/30 SemiBold) ve metin. Kariyer sayfasındaki çalışma maddeleriyle aynı dil (components/kariyer/life.tsx)
+ */
+export function OverviewStrengths({ title, items }: { title: string; items: OverviewStrength[] }) {
+  return (
+    <section className="bg-background px-(--container-padding) pb-20 text-foreground lg:pb-[130px]">
+      <div className="mx-auto flex w-full max-w-[1232px] flex-col gap-10 lg:gap-[60px]">
+        <Reveal>
+          <h2 className={H2}>{title}</h2>
+        </Reveal>
+        <ul className="grid gap-10 md:grid-cols-3 md:gap-6">
+          {items.map((item, i) => (
+            <Reveal as="li" key={item.title} delay={i * 0.08} className="flex flex-col gap-3 border-t border-secondary-border pt-6">
+              <h3 className="text-2xl leading-[30px] font-semibold tracking-[-0.5px]">{item.title}</h3>
+              <p className={BODY}>{item.text}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Çalıştığımız borsalar: büyük başlık ve altında ana sayfadaki kayan logo şeridi (components/home/logo-marquee.tsx).
+ * Logolar henüz yok; hücrelerde adlar yazılı, logolar gelince src ile değiştirilir. Üst boşluk yok: önceki bölümün alt
+ * boşluğu yeterli (kullanıcı revizesi 2026-12-14: etiketli ızgara yerine kayan bant)
+ */
+export function OverviewPartners({ title, names }: { title: string; names: string[] }) {
+  // Başlık diğer bölümlerdeki gibi büyük (H2, ortalı; kullanıcı revizesi 2026-12-14); şeridin kendi küçük başlığı kullanılmıyor
+  return (
+    <section className="flex flex-col gap-10 bg-background text-foreground lg:gap-[60px]">
+      <Reveal className="px-(--container-padding)">
+        <h2 className={cn(H2, "mx-auto max-w-[760px] text-center")}>{title}</h2>
+      </Reveal>
+      <LogoMarquee logos={names.map((name) => ({ name }))} className="pt-0" />
+    </section>
+  );
+}
+
+/**
+ * Kapanış: ortalı başlık, altında iki kart (masaüstünde yan yana). Kart: etiket (13/16 Geist Mono, soluk), başlık
+ * (30/38 SemiBold), metin ve buton; zemin soluk (hizmet kartlarıyla aynı), 24px köşe. Bireysel kartında ikincil,
+ * Kurumsal kartında vurgulu buton
+ */
+export function OverviewClosing({ title, items }: { title: string; items: OverviewCta[] }) {
+  return (
+    // Üstte kayan şerit var (alt boşluğu yok); bu yüzden üst boşluk burada
+    <section className="bg-background px-(--container-padding) py-20 text-foreground lg:py-[130px]">
+      <div className="mx-auto flex w-full max-w-[1232px] flex-col gap-10 lg:gap-[60px]">
+        <Reveal>
+          <h2 className={cn(H2, "mx-auto max-w-[760px] text-center")}>{title}</h2>
+        </Reveal>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {items.map((item, i) => (
+            <Reveal
+              as="li"
+              key={item.title}
+              delay={i * 0.08}
+              className="flex flex-col items-start gap-4 rounded-[24px] bg-background-muted p-6 md:p-10"
+            >
+              <span className="font-mono text-[13px] leading-4 text-foreground-muted uppercase">{item.eyebrow}</span>
+              <h3 className="text-[24px] leading-[30px] font-semibold tracking-[-0.5px] md:text-[30px] md:leading-[38px] md:tracking-[-1px]">
+                {item.title}
+              </h3>
+              <p className={cn(BODY, "max-w-[440px]")}>{item.text}</p>
+              <Link
+                href={item.href}
+                className={cn(buttonVariants({ variant: i === items.length - 1 ? "accent" : "outline" }), "mt-4")}
+              >
+                {item.label}
+              </Link>
             </Reveal>
           ))}
         </ul>
