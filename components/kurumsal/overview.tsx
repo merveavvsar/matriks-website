@@ -714,7 +714,7 @@ export function OverviewPartners({ title, names }: { title: string; names: strin
 
 /**
  * Kapanış: ortalı başlık, altında iki kart (masaüstünde yan yana). Kart: etiket (13/16 Geist Mono, soluk), başlık
- * (30/38 SemiBold), metin ve buton; zemin soluk (hizmet kartlarıyla aynı), 24px köşe. Bireysel kartında ikincil,
+ * (35/44 SemiBold; Figma Heading 3), metin ve buton; zemin soluk (hizmet kartlarıyla aynı), 24px köşe. Bireysel kartında ikincil,
  * Kurumsal kartında vurgulu buton
  */
 export function OverviewClosing({ title, items }: { title: string; items: OverviewCta[] }) {
@@ -734,7 +734,7 @@ export function OverviewClosing({ title, items }: { title: string; items: Overvi
               className="flex flex-col items-start gap-4 rounded-[24px] bg-background-muted p-6 md:p-10"
             >
               <span className="font-mono text-[13px] leading-4 text-foreground-muted uppercase">{item.eyebrow}</span>
-              <h3 className="text-[24px] leading-[30px] font-semibold tracking-[-0.5px] md:text-[30px] md:leading-[38px] md:tracking-[-1px]">
+              <h3 className="text-[24px] leading-[30px] font-semibold tracking-[-0.5px] md:text-[35px] md:leading-[44px] md:tracking-[-1px]">
                 {item.title}
               </h3>
               <p className={cn(BODY, "max-w-[440px]")}>{item.text}</p>

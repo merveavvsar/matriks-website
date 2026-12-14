@@ -41,8 +41,8 @@ export function LogoMarquee({ logos, title, className }: { logos: MarqueeLogo[];
                 style={{ width: logo.width, height: logo.height }}
               />
             ) : (
-              // Logo yerine ad: logolar gibi soluk gri (Foreground Muted), 20/28 SemiBold
-              <span className="px-4 text-center text-[17px] leading-[22px] font-semibold tracking-[-0.17px] whitespace-nowrap text-foreground-muted md:text-xl md:leading-7">
+              // Logo yerine ad: logolar gibi soluk gri (Foreground Muted), 20/26 SemiBold (Figma Heading 5; Kurumsal/Borsa hücresi)
+              <span className="px-4 text-center text-[17px] leading-[22px] font-semibold tracking-[-0.17px] whitespace-nowrap text-foreground-muted md:text-xl md:leading-[26px]">
                 {logo.name}
               </span>
             )}
