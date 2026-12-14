@@ -118,8 +118,9 @@ export const pressItems: PressItem[] = rows.map(([title, date, kind, slug, image
 
 export const getPressItem = (slug: string) => pressItems.find((item) => item.slug === slug);
 
-// Başlık ve açıklama mevcut sitedeki sayfa başlığından (Konuşulan ve Konuşturan Veri Teknolojileri)
+// Başlık Figma'daki güncel metinden ("Basında Matriks"; eski "Konuşulan ve konuşturan veri teknolojileri" yerine,
+// kullanıcı isteği 2026-12-14). Açıklama mevcut sitedeki sayfa açıklamasından.
 export const basindaBizIntro = {
-  title: "Konuşulan ve konuşturan veri teknolojileri",
+  title: "Basında Matriks",
   description: "Matriks hakkında yazılı ve görsel basında çıkan haber, röportaj ve bildirimler.",
 };
