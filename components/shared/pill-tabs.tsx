@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { pillTabClass } from "@/lib/stock-layout";
+import { cn } from "@/lib/utils";
 
 type Tab = { label: string; href?: string };
 
@@ -19,12 +20,15 @@ export function PillTabs({
   onSelect,
   label,
   className,
+  size,
 }: {
   tabs: Tab[];
   active: number;
   onSelect?: (index: number) => void;
   label: string;
   className?: string;
+  /** "lg": 43px yükseklik (Matriks Haber kategori sekmeleri; Figma güncellemesi, 2026-12-10). Varsayılan 35px */
+  size?: "lg";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -70,7 +74,7 @@ export function PillTabs({
             role="tab"
             aria-selected={i === active}
             aria-current={i === active ? "page" : undefined}
-            className={pillTabClass(i === active)}
+            className={cn(pillTabClass(i === active), size === "lg" && "h-[43px]")}
           >
             {t.label}
           </Link>
@@ -81,7 +85,7 @@ export function PillTabs({
             role="tab"
             aria-selected={i === active}
             onClick={() => onSelect?.(i)}
-            className={pillTabClass(i === active)}
+            className={cn(pillTabClass(i === active), size === "lg" && "h-[43px]")}
           >
             {t.label}
           </button>

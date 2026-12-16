@@ -8,7 +8,6 @@ import {
   BarGroupIcon,
   ChevronRightIcon,
   ClockCheckIcon,
-  CopyIcon,
   DotsIcon,
   DownloadIcon,
   FileIcon,
@@ -18,19 +17,23 @@ import {
   SearchIcon,
   SidebarIcon,
   SunIcon,
-  ThumbDownIcon,
-  ThumbUpIcon,
   XIcon,
 } from "@/components/qodi/icons";
-import { blocksToText, demoAnswer, SAMPLE_QUESTIONS, type Block } from "@/components/qodi/demo-answers";
+import { QodiAnswerActions } from "@/components/qodi/answer-actions";
+import Link from "next/link";
+import { AnswerBlocks, QodiDisclaimer, QodiThinking } from "@/components/qodi/answer-blocks";
+import { chatBlocks, detailSummary, hasDetailPage } from "@/lib/qodi/answer-view";
+import { QODI_VOICE_ENABLED } from "@/lib/qodi/flags";
+import { answerToText, askQodi, getSampleHistory } from "@/lib/qodi/ask-qodi";
+import { CHATS_KEY, readChats, type ChatMessage, type StoredChat } from "@/lib/qodi/chat-store";
+import type { QodiAnswer, QodiBlock } from "@/lib/qodi/types";
 
 // Qodi sohbet sayfası (Figma "Qodi chat" 6123:65331; durumlar: yazarken 6123:65718, mesaj gönderildi 6123:65629,
 // cevap 6123:65210). Solda 290px kenar menüsü (yeni sohbet, sohbet ara, yasal bilgiler, son sohbetler), sağda üst bar ve
 // 800px'lik sohbet alanı. Boşken başlık + ortada input + öneri hapları; mesaj gönderilince input alta iner, mesaj sağda
 // mavi balonda, altında "Cevap hazırlanıyor" ve sonra cevap.
 
-// TODO: Qodi'ye bağlanacak. Şimdilik soruya göre örnek cevap verilir (demo-answers.ts); hazırlanma süresi rastgele
-const DEMO_DELAY_MS: [min: number, max: number] = [1200, 2400];
+// Cevaplar lib/qodi/ask-qodi.ts'ten (askQodi; şimdilik demo). Sitedeki Qodi kutusuyla aynı cevap modeli (2026-12-09)
 
 // Öneri hapları (Figma "Suggestion"). İlki Figma'daki metin ve mavi vurgulu; diğerleri Figma'da lorem.
 // TODO: geçici sorular; içerik ekibinin listesiyle değiştirilecek
@@ -43,24 +46,58 @@ const SUGGESTIONS: { text: string; icon: ReactNode }[] = [
 
 // Örnek geçmiş sohbetler (kullanıcı isteği; Figma'da lorem): tarayıcıda kayıtlı sohbet yoksa "Son sohbetler"de görünür.
 // TODO: geçici içerik; Qodi bağlanınca kullanıcının gerçek geçmişi gelecek
-const SAMPLE_CHATS: Chat[] = SAMPLE_QUESTIONS.map((q, i) => ({
+// Tarihleri bugünden geriye birer buçuk gün arayla (yan paneldeki geçmiş listesinin gruplarında dağılsın; 2026-12-11)
+const DAY = 24 * 60 * 60 * 1000;
+const SAMPLE_CHATS: Chat[] = getSampleHistory().map(({ question, answer }, i) => ({
   id: `ornek-${i + 1}`,
-  title: q,
+  title: question,
   messages: [
-    { role: "user", text: q },
-    { role: "assistant", status: "done", blocks: demoAnswer(q) },
+    { role: "user", text: question },
+    { role: "assistant", status: "done", answer },
   ],
+  createdAt: Date.now() - i * 1.5 * DAY,
+  updatedAt: Date.now() - i * 1.5 * DAY,
 }));
 
-// v3: örnek geçmiş ve cevaplar genişletildi; eski kayıtlar (eski kısa cevaplar) yerine yenileri görünsün
-const STORAGE_KEY = "qodi-chats-v3";
+// Kayıt lib/qodi/chat-store.ts'te (sitedeki yan panelle ortak). v3 kayıtları (başlık + metin + madde) yeni modele çevrilir
+const STORAGE_KEY = CHATS_KEY;
+const LEGACY_STORAGE_KEY = "qodi-chats-v3";
 const THEME_KEY = "qodi-theme";
 
-type Message =
-  | { role: "user"; text: string }
-  | { role: "assistant"; status: "pending" }
-  | { role: "assistant"; status: "done"; blocks: Block[] };
-type Chat = { id: string; title: string; messages: Message[] };
+type Message = ChatMessage;
+
+// v3 kaydındaki cevap: bölümler (başlık + metin + madde)
+type LegacyMessage =
+  Message | { role: "assistant"; status: "done"; blocks: { title: string; text: string; items?: string[] }[] };
+const migrateLegacy = (
+  chats: (Omit<Chat, "messages" | "createdAt" | "updatedAt"> & { messages: LegacyMessage[] })[]
+): Chat[] =>
+  chats.map((c, i) => ({
+    ...c,
+    // v3 kayıtlarında tarih yok: sırasına göre birer gün geriye (2026-12-11)
+    createdAt: Date.now() - i * DAY,
+    updatedAt: Date.now() - i * DAY,
+    messages: c.messages.map((m): Message => {
+      if (!("blocks" in m)) return m;
+      const blocks: QodiBlock[] = m.blocks.flatMap((b): QodiBlock[] => [
+        { type: "text", title: b.title, text: b.text },
+        ...(b.items ? [{ type: "list" as const, items: b.items }] : []),
+      ]);
+      return {
+        role: "assistant",
+        status: "done",
+        answer: {
+          id: c.id,
+          question: c.title,
+          title: m.blocks[0]?.title ?? c.title,
+          summary: "",
+          mode: "panel",
+          blocks,
+        },
+      };
+    }),
+  }));
+type Chat = StoredChat;
 
 // Yazı stilleri (Figma)
 const BODY_S_MEDIUM = "text-[13px] leading-[18px] font-medium tracking-[-0.13px]";
@@ -96,7 +133,17 @@ const dedupeChats = (list: Chat[]) => list.filter((c, i) => list.findIndex((o) =
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /** Kenar menüsündeki satır (Figma "Side navbar item"): 20px ikon + 13/18 Medium, 7px iç boşluk, 8px köşe */
-function MenuItem({ icon, label, onClick, href }: { icon: ReactNode; label: string; onClick?: () => void; href?: string }) {
+function MenuItem({
+  icon,
+  label,
+  onClick,
+  href,
+}: {
+  icon: ReactNode;
+  label: string;
+  onClick?: () => void;
+  href?: string;
+}) {
   const cls = cn(
     "flex w-full cursor-pointer items-center gap-2 rounded-lg p-[7px] text-left text-foreground-secondary transition-colors hover:bg-background-muted hover:text-foreground",
     BODY_S_MEDIUM
@@ -131,7 +178,10 @@ let voicePhraseIndex = 0;
 const VOICE_WORD_MS = 220;
 const WAVE_TICK_MS = 90;
 // Ses dalgası (Figma "voice": 160px, 3px çubuk, 3px aralık); başlangıç yükseklikleri Figma'daki
-const WAVE_START = [15, 22, 22, 23, 24, 25, 25, 16, 17, 14, 14, 18, 6, 6, 3, 3, 16, 3, 3, 12, 9, 9, 7, 7, 3, 9, 9, 9, 3, 10, 14, 15, 22, 22, 23, 24];
+const WAVE_START = [
+  15, 22, 22, 23, 24, 25, 25, 16, 17, 14, 14, 18, 6, 6, 3, 3, 16, 3, 3, 12, 9, 9, 7, 7, 3, 9, 9, 9, 3, 10, 14, 15, 22,
+  22, 23, 24,
+];
 const ROUND = "grid size-9 shrink-0 place-items-center rounded-full";
 
 /** Kayıt sırasında akan ses dalgası: yeni çubuklar sağdan girer; konuşurken yüksek, susunca alçak */
@@ -156,9 +206,16 @@ function Waveform({ speaking }: { speaking: boolean }) {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <div aria-hidden="true" className="flex h-[25px] w-[160px] shrink-0 items-center justify-end gap-[3px] overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="flex h-[25px] w-[160px] shrink-0 items-center justify-end gap-[3px] overflow-hidden"
+    >
       {bars.map((h, i) => (
-        <span key={i} className="w-[3px] shrink-0 rounded-full bg-foreground transition-[height] duration-75" style={{ height: h }} />
+        <span
+          key={i}
+          className="w-[3px] shrink-0 rounded-full bg-foreground transition-[height] duration-75"
+          style={{ height: h }}
+        />
       ))}
     </div>
   );
@@ -219,7 +276,7 @@ function ChatInput({
       ta.style.height = "auto";
       ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`;
     }
-    const h = recording ? transcriptRef.current?.offsetHeight ?? 0 : ta?.scrollHeight ?? 0;
+    const h = recording ? (transcriptRef.current?.offsetHeight ?? 0) : (ta?.scrollHeight ?? 0);
     if (!text) setMultiline(false);
     else if (h > 24) setMultiline(true);
   }, [text, recording, stacked, inputRef]);
@@ -293,7 +350,11 @@ function ChatInput({
       <label className={cn("min-w-0 p-1.5", !stacked && "flex-1")}>
         <span className="sr-only">Qodi’ye soru sorun</span>
         {recording ? (
-          <p ref={transcriptRef} aria-live="polite" className={cn("min-h-5 break-words text-foreground-secondary", BODY_L)}>
+          <p
+            ref={transcriptRef}
+            aria-live="polite"
+            className={cn("min-h-5 break-words text-foreground-secondary", BODY_L)}
+          >
             {transcript || "Dinleniyor..."}
           </p>
         ) : (
@@ -328,7 +389,10 @@ function ChatInput({
             type="button"
             aria-label="Kaydı iptal et"
             onClick={cancelRecording}
-            className={cn(ROUND, "cursor-pointer bg-(--color-grey-600-a25) text-foreground transition-[filter] hover:brightness-125")}
+            className={cn(
+              ROUND,
+              "cursor-pointer bg-(--color-grey-600-a25) text-foreground transition-[filter] hover:brightness-125"
+            )}
           >
             <XIcon />
           </button>
@@ -342,32 +406,38 @@ function ChatInput({
                 type="button"
                 aria-label="Kaydı bitir"
                 onClick={finishRecording}
-                className={cn(ROUND, "cursor-pointer bg-(--color-grey-600-a25) transition-[filter] hover:brightness-125")}
+                className={cn(
+                  ROUND,
+                  "cursor-pointer bg-(--color-grey-600-a25) transition-[filter] hover:brightness-125"
+                )}
               >
                 <span className="size-3.5 rounded-[3px] bg-foreground-secondary" />
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              aria-label="Sesli sor"
-              onClick={startRecording}
-              disabled={pending}
-              className={cn(
-                ROUND,
-                "cursor-pointer bg-(--color-grey-600-a25) text-foreground transition-[filter] hover:brightness-125 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100"
-              )}
-            >
-              <svg aria-hidden="true" width={18} height={18} viewBox="0 0 18 18" fill="none">
-                <path
-                  d="M3.29842 8.38286C3.49779 9.75273 4.18371 11.005 5.23068 11.9107C6.27766 12.8163 7.61569 13.3147 9 13.3147M9 13.3147C10.3843 13.3147 11.7223 12.8163 12.7693 11.9107C13.8163 11.005 14.5022 9.75273 14.7016 8.38286M9 13.3147V16.2M9.00082 1.8C8.34612 1.8 7.71823 2.06008 7.25528 2.52303C6.79233 2.98597 6.53225 3.61387 6.53225 4.26857V7.56C6.53225 8.21471 6.79233 8.8426 7.25528 9.30554C7.71823 9.76849 8.34612 10.0286 9.00082 10.0286C9.65553 10.0286 10.2834 9.76849 10.7464 9.30554C11.2093 8.8426 11.4694 8.21471 11.4694 7.56V4.26857C11.4694 3.61387 11.2093 2.98597 10.7464 2.52303C10.2834 2.06008 9.65553 1.8 9.00082 1.8Z"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+            // Gerçek ses tanıma yokken gizli (bayrak: lib/qodi/flags.ts, 2026-12-11)
+            QODI_VOICE_ENABLED && (
+              <button
+                type="button"
+                aria-label="Sesli sor"
+                onClick={startRecording}
+                disabled={pending}
+                className={cn(
+                  ROUND,
+                  "cursor-pointer bg-(--color-grey-600-a25) text-foreground transition-[filter] hover:brightness-125 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100"
+                )}
+              >
+                <svg aria-hidden="true" width={18} height={18} viewBox="0 0 18 18" fill="none">
+                  <path
+                    d="M3.29842 8.38286C3.49779 9.75273 4.18371 11.005 5.23068 11.9107C6.27766 12.8163 7.61569 13.3147 9 13.3147M9 13.3147C10.3843 13.3147 11.7223 12.8163 12.7693 11.9107C13.8163 11.005 14.5022 9.75273 14.7016 8.38286M9 13.3147V16.2M9.00082 1.8C8.34612 1.8 7.71823 2.06008 7.25528 2.52303C6.79233 2.98597 6.53225 3.61387 6.53225 4.26857V7.56C6.53225 8.21471 6.79233 8.8426 7.25528 9.30554C7.71823 9.76849 8.34612 10.0286 9.00082 10.0286C9.65553 10.0286 10.2834 9.76849 10.7464 9.30554C11.2093 8.8426 11.4694 8.21471 11.4694 7.56V4.26857C11.4694 3.61387 11.2093 2.98597 10.7464 2.52303C10.2834 2.06008 9.65553 1.8 9.00082 1.8Z"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )
           )}
           {pending ? (
             // Cevap hazırlanırken durdur (Figma: Primary zemin, 14px beyaz kare)
@@ -403,18 +473,7 @@ function ChatInput({
 }
 
 /** Qodi'nin cevabı: "Veriler alındı" + başlık / metin blokları + kopyala, beğen, beğenme */
-function Answer({ blocks }: { blocks: Block[] }) {
-  const [vote, setVote] = useState<"up" | "down" | null>(null);
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(blocksToText(blocks));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Pano izni yoksa sessizce geç
-    }
-  };
+function Answer({ answer }: { answer: QodiAnswer }) {
   return (
     <div className="flex w-full flex-col gap-5 py-3">
       <div className="flex items-center gap-1.5 text-foreground-secondary">
@@ -424,44 +483,25 @@ function Answer({ blocks }: { blocks: Block[] }) {
           <ChevronRightIcon />
         </span>
       </div>
-      {blocks.map((b) => (
-        <div key={b.title} className="flex w-full flex-col gap-2 text-foreground">
-          <p className="text-lg leading-6 font-semibold tracking-[-0.18px]">{b.title}</p>
-          <p className="text-base leading-[25px] tracking-[-0.16px]">{b.text}</p>
-          {/* Madde listesi (adımlar, seçenekler): metinle aynı stil, Figma'da yok */}
-          {b.items && (
-            <ul className="flex list-disc flex-col gap-1.5 ps-[22px] text-base leading-[25px] tracking-[-0.16px] marker:text-foreground-secondary">
-              {b.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ))}
-      <div className="flex items-center gap-3">
-        <button type="button" aria-label={copied ? "Kopyalandı" : "Kopyala"} onClick={copy} className={cn(ICON_BUTTON, copied && "text-foreground")}>
-          {/* Figma'da ikon 180° döndürülmüş */}
-          <CopyIcon className="rotate-180" />
-        </button>
-        <button
-          type="button"
-          aria-label="Beğendim"
-          aria-pressed={vote === "up"}
-          onClick={() => setVote((v) => (v === "up" ? null : "up"))}
-          className={cn(ICON_BUTTON, vote === "up" && "text-foreground")}
+      {/* Sohbette yalnızca yazı; tablo, görsel, kart gibi detaylar cevabın sayfasında (kullanıcı isteği, 2026-12-11) */}
+      <AnswerBlocks answer={{ ...answer, blocks: chatBlocks(answer) }} />
+      {hasDetailPage(answer) && (
+        <Link
+          href={`/qodi/cevap/${encodeURIComponent(answer.id)}`}
+          className="group flex max-w-[480px] items-center gap-3 rounded-2xl border border-secondary-border px-4 py-3 transition-colors hover:bg-background-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <ThumbUpIcon />
-        </button>
-        <button
-          type="button"
-          aria-label="Beğenmedim"
-          aria-pressed={vote === "down"}
-          onClick={() => setVote((v) => (v === "down" ? null : "down"))}
-          className={cn(ICON_BUTTON, vote === "down" && "text-foreground")}
-        >
-          <ThumbDownIcon />
-        </button>
-      </div>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[15px] leading-5 font-semibold tracking-[-0.15px]">Detaylı sayfayı aç</span>
+            <span className="text-[13px] leading-[18px] tracking-[-0.13px] text-foreground-secondary">
+              Sayfada ayrıca {detailSummary(answer)} var.
+            </span>
+          </span>
+          <ChevronRightIcon />
+        </Link>
+      )}
+      <QodiDisclaimer />
+      {/* Kopyala, beğen / beğenme: yan panel ve kısa kartla ortak (2026-12-11) */}
+      <QodiAnswerActions answer={answer} />
     </div>
   );
 }
@@ -482,7 +522,7 @@ export function QodiChat() {
   // Sesli kayıt sürerken öneriler gizlenir
   const [recording, setRecording] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   // Kayıtlı sohbetler okunmadan depoya yazılmasın (yoksa ilk boş liste kayıtların üzerine yazılır)
   const [loaded, setLoaded] = useState(false);
 
@@ -493,9 +533,16 @@ export function QodiChat() {
   // Kayıtlı sohbetler ve tema (yalnızca bu tarayıcıda)
   useEffect(() => {
     // Kayıt yoksa örnek geçmiş sohbetler
-    const stored = readStorage<Chat[] | null>(STORAGE_KEY, null) ?? SAMPLE_CHATS;
+    const legacy = readStorage<Parameters<typeof migrateLegacy>[0] | null>(LEGACY_STORAGE_KEY, null);
+    // Tarihsiz eski kayıtlar readChats'te taşınır (2026-12-11)
+    const stored = readChats() ?? (legacy ? migrateLegacy(legacy) : SAMPLE_CHATS);
     // Aynı başlıklı eski kayıtlar tekilleştirilir (kullanıcı isteği: geçmişte aynı isimli sohbet olmasın)
-    setChats(dedupeChats(stored).map((c) => ({ ...c, messages: c.messages.filter((m) => !("status" in m && m.status === "pending")) })));
+    setChats(
+      dedupeChats(stored).map((c) => ({
+        ...c,
+        messages: c.messages.filter((m) => !("status" in m && m.status === "pending")),
+      }))
+    );
     setLight(readStorage<boolean>(THEME_KEY, false));
     setLoaded(true);
     inputRef.current?.focus();
@@ -505,9 +552,7 @@ export function QodiChat() {
     if (loaded) writeStorage(STORAGE_KEY, chats);
   }, [chats, loaded]);
 
-  useEffect(() => () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-  }, []);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   // Yeni mesajda en alta kaydır
   useEffect(() => {
@@ -515,7 +560,8 @@ export function QodiChat() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages.length, pending]);
 
-  const updateChat = (id: string, fn: (c: Chat) => Chat) => setChats((list) => list.map((c) => (c.id === id ? fn(c) : c)));
+  const updateChat = (id: string, fn: (c: Chat) => Chat) =>
+    setChats((list) => list.map((c) => (c.id === id ? fn(c) : c)));
 
   const send = (text: string) => {
     const q = text.trim();
@@ -532,7 +578,13 @@ export function QodiChat() {
     }
     if (!id || (!active && !existing)) {
       id = newId();
-      const chat: Chat = { id, title: q, messages: [userMsg, pendingMsg] };
+      const chat: Chat = {
+        id,
+        title: q,
+        messages: [userMsg, pendingMsg],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
       setChats((list) => [chat, ...list]);
       setActiveId(id);
     } else {
@@ -541,26 +593,40 @@ export function QodiChat() {
       setChats((list) => {
         const c = list.find((x) => x.id === target);
         if (!c) return list;
-        return [{ ...c, messages: [...c.messages, userMsg, pendingMsg] }, ...list.filter((x) => x.id !== target)];
+        return [
+          { ...c, messages: [...c.messages, userMsg, pendingMsg], updatedAt: Date.now() },
+          ...list.filter((x) => x.id !== target),
+        ];
       });
     }
     setValue("");
     const chatId = id;
-    const [min, max] = DEMO_DELAY_MS;
-    timerRef.current = window.setTimeout(() => {
-      const blocks = demoAnswer(q);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const settle = (next: Message) =>
       updateChat(chatId, (c) => ({
         ...c,
-        messages: c.messages.map((m) => ("status" in m && m.status === "pending" ? { role: "assistant", status: "done", blocks } : m)),
+        messages: c.messages.map((m) => ("status" in m && m.status === "pending" ? next : m)),
       }));
-      timerRef.current = null;
-    }, min + Math.random() * (max - min));
+    askQodi(q, { pathname: "/qodi", pageTitle: "Qodi" }, { signal: controller.signal })
+      .then((answer) => settle({ role: "assistant", status: "done", answer }))
+      .catch(() => {
+        // Durdurulduysa bekleyen mesaj stop() ile zaten kaldırıldı
+        if (!controller.signal.aborted) settle({ role: "assistant", status: "error" });
+      })
+      .finally(() => {
+        if (abortRef.current === controller) abortRef.current = null;
+      });
   };
 
   const stop = () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-    if (activeId) updateChat(activeId, (c) => ({ ...c, messages: c.messages.filter((m) => !("status" in m && m.status === "pending")) }));
+    abortRef.current?.abort();
+    abortRef.current = null;
+    if (activeId)
+      updateChat(activeId, (c) => ({
+        ...c,
+        messages: c.messages.filter((m) => !("status" in m && m.status === "pending")),
+      }));
   };
 
   const newChat = () => {
@@ -590,7 +656,7 @@ export function QodiChat() {
     if (!active) return;
     const text = active.messages
       .map((m) =>
-        m.role === "user" ? `Siz: ${m.text}` : m.status === "done" ? `Qodi:\n${blocksToText(m.blocks)}` : ""
+        m.role === "user" ? `Siz: ${m.text}` : m.status === "done" ? `Qodi:\n${answerToText(m.answer)}` : ""
       )
       .filter(Boolean)
       .join("\n\n");
@@ -679,16 +745,35 @@ export function QodiChat() {
           </>
         )}
       </div>
+      {/* Kampanya afişi (Figma "Banner" 6275:39325, 2026-12-03): menünün en altında; üstte 16px, altta 32px, yanlarda 16px
+          boşluk. Görsel 224:117 oranında, 1px çerçeveli (Secondary Border), 16px köşeli ve hafif gölgeli.
+          TODO: afiş görseli kampanyaya göre değişecek; link yok */}
+      <div className="flex shrink-0 flex-col justify-end px-4 pt-4 pb-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/qodi/sidebar-banner.png"
+          alt="Matriks kampanyası: 6 veya 12 aylık avantajlı abone olun"
+          width={1024}
+          height={536}
+          className="aspect-[224/117] w-full rounded-2xl border border-secondary-border object-contain shadow-[0_2px_4px_-1px_rgba(10,9,11,0.02),0_5px_13px_-5px_rgba(10,9,11,0.05)]"
+        />
+      </div>
     </div>
   );
 
   return (
-    <div data-theme={light ? "inverse" : "default"} className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
+    <div
+      data-theme={light ? "inverse" : "default"}
+      className="flex h-dvh w-full overflow-hidden bg-background text-foreground"
+    >
       {/* Masaüstü kenar menüsü */}
       {sidebarOpen && <aside className="hidden shrink-0 lg:block">{sidebar}</aside>}
       {/* Telefon / tablet: çekmece */}
       <div
-        className={cn("fixed inset-0 z-20 bg-overlay transition-opacity lg:hidden", drawerOpen ? "opacity-100" : "pointer-events-none opacity-0")}
+        className={cn(
+          "fixed inset-0 z-20 bg-overlay transition-opacity lg:hidden",
+          drawerOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        )}
         onClick={() => setDrawerOpen(false)}
         aria-hidden="true"
       />
@@ -722,10 +807,17 @@ export function QodiChat() {
             >
               <SidebarIcon />
             </button>
-            <h1 className="truncate text-base leading-[25px] font-medium tracking-[-0.16px] text-foreground">{title}</h1>
+            <h1 className="truncate text-base leading-[25px] font-medium tracking-[-0.16px] text-foreground">
+              {title}
+            </h1>
           </div>
           <div className="flex shrink-0 items-center gap-6">
-            <button type="button" aria-label={light ? "Koyu temaya geç" : "Açık temaya geç"} onClick={toggleTheme} className={ICON_BUTTON}>
+            <button
+              type="button"
+              aria-label={light ? "Koyu temaya geç" : "Açık temaya geç"}
+              onClick={toggleTheme}
+              className={ICON_BUTTON}
+            >
               <SunIcon />
             </button>
             {/* Üç nokta ve indir yalnızca sohbet başlayınca (kullanıcı isteği); boş sohbette sadece güneş */}
@@ -752,7 +844,13 @@ export function QodiChat() {
                 {/* Qodi logosu (Figma "Vector": 22px kutu, gölgeyle 26px) */}
                 <span className="relative size-[22px] shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/qodi/qodi-logo.svg?v=2" alt="" width={26} height={26} className="absolute top-[-1px] left-[-2px] size-[26px] max-w-none" />
+                  <img
+                    src="/images/qodi/qodi-logo.svg?v=2"
+                    alt=""
+                    width={26}
+                    height={26}
+                    className="absolute top-[-1px] left-[-2px] size-[26px] max-w-none"
+                  />
                 </span>
                 <p className="text-center text-xl leading-[26px] font-semibold tracking-[-1px] text-foreground">
                   Matriks hakkında merak ettiklerini Qodi’ye sor...
@@ -760,7 +858,15 @@ export function QodiChat() {
               </div>
               {/* Input'un üstü sabit (60px'lik input dikey ortada); uzayınca aşağı doğru büyür, başlığın üstüne binmez */}
               <div className="absolute inset-x-5 top-[calc(50%-30px)]">
-                <ChatInput value={value} onChange={setValue} onSubmit={send} onStop={stop} onRecordingChange={setRecording} pending={pending} inputRef={inputRef} />
+                <ChatInput
+                  value={value}
+                  onChange={setValue}
+                  onSubmit={send}
+                  onStop={stop}
+                  onRecordingChange={setRecording}
+                  pending={pending}
+                  inputRef={inputRef}
+                />
               </div>
               {/* Öneriler yazmaya başlayınca gizlenir (Figma "typing"). Üzerine gelince mavi zemin ve çapraz ok */}
               {value === "" && !recording && (
@@ -774,7 +880,9 @@ export function QodiChat() {
                         onClick={() => send(s.text)}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2.5 text-left transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                          i === 0 ? "bg-(--color-blue-600-a15) text-primary-strong" : "bg-background-muted text-foreground-secondary"
+                          i === 0
+                            ? "bg-(--color-blue-600-a15) text-primary-strong"
+                            : "bg-background-muted text-foreground-secondary"
                         )}
                       >
                         <span className="grid size-5 shrink-0 place-items-center">{s.icon}</span>
@@ -791,45 +899,48 @@ export function QodiChat() {
           <div className="flex min-h-0 w-full flex-1 flex-col">
             {/* Kaydırma alanı ana alanın tam genişliğinde: çubuk sayfanın en sağında (Figma "Scroll", 6132:69603) */}
             {/* İki kenarda eşit çubuk payı: mesajlar alttaki inputla aynı hizada kalır */}
-            <div ref={bodyRef} className="qodi-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
-            {/* Mesajlar (Figma "Body": 800px, 32px üst, 20px yan boşluk, 16px aralık; kullanıcı mesajı sağda) */}
-            <div className="mx-auto flex w-full max-w-[800px] flex-col items-end gap-4 px-5 pt-8">
-              {messages.map((m, i) =>
-                m.role === "user" ? (
-                  // Kullanıcı mesajı: Blue 600 %15 zemin, üstte Blue 600 %5 çizgi, sağ alt köşe 4px
-                  <div
-                    key={i}
-                    className="max-w-[500px] shrink-0 rounded-[24px_24px_4px_24px] border-t border-(--color-blue-600-a5) bg-(--color-blue-600-a15) p-3.5 text-base leading-[25px] font-medium tracking-[-0.16px] break-words whitespace-pre-wrap text-primary-strong"
-                  >
-                    {m.text}
-                  </div>
-                ) : m.status === "pending" ? (
-                  // Cevap hazırlanıyor: dönen üç nokta + soluklaşan yazı ışıltısı
-                  <div key={i} className="flex w-full shrink-0 items-center gap-3 py-3" role="status">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/images/qodi/loading.svg" alt="" width={20} height={20} className="size-5 animate-spin [animation-duration:1.6s] motion-reduce:animate-none" />
-                    <span className="flex items-center gap-0.5 text-foreground-muted">
-                      <span
-                        className="animate-[underline-shimmer_1.6s_linear_infinite] bg-size-[200%_100%] bg-clip-text text-[15px] leading-5 tracking-[-0.075px] text-transparent motion-reduce:animate-none"
-                        style={{
-                          backgroundImage:
-                            "linear-gradient(90deg, var(--text-secondary) 0%, color-mix(in srgb, var(--text-secondary) 15%, transparent) 25%, var(--text-secondary) 50%, color-mix(in srgb, var(--text-secondary) 15%, transparent) 75%, var(--text-secondary) 100%)",
-                        }}
-                      >
-                        Cevap hazırlanıyor
-                      </span>
-                      <ChevronRightIcon />
-                    </span>
-                  </div>
-                ) : (
-                  <Answer key={i} blocks={m.blocks} />
-                )
-              )}
-            </div>
+            <div
+              ref={bodyRef}
+              className="qodi-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]"
+            >
+              {/* Mesajlar (Figma "Body": 800px, 32px üst, 20px yan boşluk, 16px aralık; kullanıcı mesajı sağda) */}
+              <div className="mx-auto flex w-full max-w-[800px] flex-col items-end gap-4 px-5 pt-8">
+                {messages.map((m, i) =>
+                  m.role === "user" ? (
+                    // Kullanıcı mesajı: Blue 600 %15 zemin, üstte Blue 600 %5 çizgi, sağ alt köşe 4px
+                    <div
+                      key={i}
+                      className="max-w-[500px] shrink-0 rounded-[24px_24px_4px_24px] border-t border-(--color-blue-600-a5) bg-(--color-blue-600-a15) p-3.5 text-base leading-[25px] font-medium tracking-[-0.16px] break-words whitespace-pre-wrap text-primary-strong"
+                    >
+                      {m.text}
+                    </div>
+                  ) : m.status === "pending" ? (
+                    <QodiThinking key={i} className="w-full shrink-0 py-3" />
+                  ) : m.status === "error" ? (
+                    <p
+                      key={i}
+                      role="alert"
+                      className="w-full py-3 text-base leading-[25px] tracking-[-0.16px] text-foreground-secondary"
+                    >
+                      Qodi’ye şu an ulaşılamıyor. Biraz sonra tekrar deneyin.
+                    </p>
+                  ) : (
+                    <Answer key={i} answer={m.answer} />
+                  )
+                )}
+              </div>
             </div>
             {/* Input altta (Figma: 800px, 16px üst, 32px alt, 20px yan; altında uyarı) */}
             <div className="mx-auto flex w-full max-w-[800px] shrink-0 flex-col items-center gap-4 px-5 pt-4 pb-8">
-              <ChatInput value={value} onChange={setValue} onSubmit={send} onStop={stop} onRecordingChange={setRecording} pending={pending} inputRef={inputRef} />
+              <ChatInput
+                value={value}
+                onChange={setValue}
+                onSubmit={send}
+                onStop={stop}
+                onRecordingChange={setRecording}
+                pending={pending}
+                inputRef={inputRef}
+              />
               <p className={WARNING}>Yapay zekâ içerikleri hata içerebilir.</p>
             </div>
           </div>

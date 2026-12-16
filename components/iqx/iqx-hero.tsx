@@ -40,8 +40,8 @@ export function StoreButton({ store, href, label, className }: StoreLink & { cla
   );
 }
 
-// IQx hero (Figma "Section: Hero" 5288:10086): 1920 × 1389'luk görsel (gradyan zemin, elde telefon ve yüzen kartlar
-// tek görselde) tam genişlikte; navbar üzerinde saydam ([data-nav-zone="light"]). Navbar'ın 80px altında ortalı içerik:
+// IQx hero (Figma "Section: Hero" 5288:10086): 2000 × 1447'lik görsel (gradyan zemin, elde telefon ve yüzen kartlar
+// tek görselde; kullanıcının ilettiği yeni görsel, 2026-12-08) tam genişlikte; navbar üzerinde saydam ([data-nav-zone="light"]). Navbar'ın 80px altında ortalı içerik:
 // başlık "IQx ile yeni nesil / yatırım deneyimi" (57/62 Inter SemiBold, -1px, iki satır; 2026-11-17 güncellemesiyle
 // "IQx" altındaki renkli çizgi kalktı), 16px altında alt metin (16/21 Medium), 32px altında mağaza butonları (aralarında
 // 12px)
@@ -66,12 +66,10 @@ export function IqxHero({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/iqx/hero.jpg"
-        srcSet="/images/iqx/hero-1920.jpg 1920w, /images/iqx/hero.jpg 3840w"
-        sizes="(min-width: 1920px) 100vw, 1920px"
+        src="/images/iqx/hero-v3.webp"
         alt="IQx uygulamasında hisse detay ekranı açık bir telefon; yanında yapay zeka skoru ve fiyat aralığı kartları"
-        width={3840}
-        height={2778}
+        width={2000}
+        height={1447}
         fetchPriority="high"
         className="pointer-events-none absolute inset-0 size-full max-w-none object-cover object-bottom select-none"
       />

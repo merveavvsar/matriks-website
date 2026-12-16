@@ -73,10 +73,11 @@ function QuotesTable({ rows }: { rows: MarketQuote[] }) {
             <th scope="col" className="text-left">
               Gösterge
             </th>
-            <th scope="col" className="text-right">
+            {/* Sütun genişlikleri Son 180px, Değişim 140px; gösterge kalan alan (Figma güncellemesi, 2026-12-10) */}
+            <th scope="col" className="w-[180px] text-right">
               Son
             </th>
-            <th scope="col" className="text-right">
+            <th scope="col" className="w-[140px] text-right">
               Değişim
             </th>
           </tr>
@@ -119,7 +120,9 @@ function SymbolChips({ items }: { items: ArticleSymbol[] }) {
             className="inline-flex h-9 items-center gap-2 rounded-full bg-background-muted pr-3 pl-1 transition-colors hover:bg-background-secondary"
           >
             <SymbolAvatar symbol={s.symbol} className="size-7 bg-background text-[10px]" />
-            <span className="text-[13px] leading-[18px] font-semibold tracking-[-0.13px] text-foreground">{s.label}</span>
+            <span className="text-[13px] leading-[18px] font-semibold tracking-[-0.13px] text-foreground">
+              {s.label}
+            </span>
             <span className={changeClass(s.change)}>{formatChange(s.change)}</span>
           </a>
         </li>
@@ -164,7 +167,8 @@ export function NewsArticleView({ article: a }: { article: Article }) {
           {a.aiSummary && <AiSummary text={a.aiSummary} className="mt-8" />}
 
           {/* Kapak görseli: 16:9, 24px köşe; 12px altında görsel kaynağı (12/16, soluk) */}
-          <figure className={a.aiSummary ? "mt-6" : "mt-8"}>
+          {/* Özetin de 32px altında (Figma güncellemesi, 2026-12-10; önce 24px) */}
+          <figure className="mt-8">
             <Thumb src={a.image.src} className="aspect-video w-full rounded-[24px]" />
             {a.image.caption && (
               <figcaption className="mt-3 text-xs leading-4 tracking-[-0.12px] text-foreground-muted">
@@ -196,31 +200,31 @@ export function NewsArticleView({ article: a }: { article: Article }) {
           {/* Bir önceki haber: başlık (17/22 SemiBold, cümle düzeni; kullanıcı isteği), 16px altında soluk zeminli kart (24px köşe, 16px
               iç boşluk): 4:3 görsel (16px köşe), renkli kategori · tarih · saat, başlık (17/22 SemiBold) ve özet (14/19, ikincil) */}
           {a.previous && (
-          <section aria-labelledby="onceki-haber" className="mt-12">
-            <h2 id="onceki-haber" className={cardTitleClass}>
-              Bu konudaki bir önceki haber
-            </h2>
-            <a
-              href={a.previous.href}
-              className="group mt-4 flex items-center gap-4 rounded-[24px] bg-background-muted p-4 transition-colors hover:bg-background-secondary sm:gap-5"
-            >
-              <Thumb src={a.previous.image} className="aspect-[4/3] w-24 rounded-[16px] sm:w-[148px]" />
-              <span className="flex min-w-0 flex-1 flex-col gap-2">
-                <NewsMeta category={a.previous.category} time={a.previous.date} />
-                <span className="text-[17px] leading-[22px] font-semibold tracking-[-0.17px] text-foreground">
-                  {a.previous.title}
+            <section aria-labelledby="onceki-haber" className="mt-12">
+              <h2 id="onceki-haber" className={cardTitleClass}>
+                Bu konudaki bir önceki haber
+              </h2>
+              <a
+                href={a.previous.href}
+                className="group mt-4 flex items-center gap-4 rounded-[24px] bg-background-muted p-4 transition-colors hover:bg-background-secondary sm:gap-5"
+              >
+                <Thumb src={a.previous.image} className="aspect-[4/3] w-24 rounded-[16px] sm:w-[148px]" />
+                <span className="flex min-w-0 flex-1 flex-col gap-2">
+                  <NewsMeta category={a.previous.category} time={a.previous.date} />
+                  <span className="text-[17px] leading-[22px] font-semibold tracking-[-0.17px] text-foreground">
+                    {a.previous.title}
+                  </span>
+                  <span className="line-clamp-2 text-sm leading-[19px] tracking-[-0.14px] text-foreground-secondary max-sm:hidden">
+                    {a.previous.summary}
+                  </span>
                 </span>
-                <span className="line-clamp-2 text-sm leading-[19px] tracking-[-0.14px] text-foreground-secondary max-sm:hidden">
-                  {a.previous.summary}
-                </span>
-              </span>
-              <ChevronRight
-                aria-hidden="true"
-                strokeWidth={1.75}
-                className="size-5 shrink-0 text-foreground-secondary transition-transform group-hover:translate-x-0.5"
-              />
-            </a>
-          </section>
+                <ChevronRight
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="size-5 shrink-0 text-foreground-secondary transition-transform group-hover:translate-x-0.5"
+                />
+              </a>
+            </section>
           )}
 
           {/* Ekler: 1px çerçeveli satır (16px köşe, 16px iç boşluk): 40px dosya ikonu, dosya adı (14/19 SemiBold) ve
@@ -292,7 +296,8 @@ export function NewsArticleView({ article: a }: { article: Article }) {
                   <li key={n.href} className="border-b border-secondary-border">
                     <a href={n.href} className="group flex items-center gap-6 py-3">
                       <span className="flex min-w-0 flex-1 flex-col gap-[11px]">
-                        <span className="text-base leading-[21px] font-medium tracking-[-0.16px] text-foreground transition-colors group-hover:text-foreground-secondary">
+                        {/* Başlık 16/25 (Figma güncellemesi, 2026-12-10; önce 16/21) */}
+                        <span className="text-base leading-[25px] font-medium tracking-[-0.16px] text-foreground transition-colors group-hover:text-foreground-secondary">
                           {n.title}
                         </span>
                         <NewsMeta category={n.category} time={n.time} />

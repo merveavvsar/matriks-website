@@ -92,7 +92,7 @@ function CardArt({ art }: { art: WhatWeDoCard["art"] }) {
 // 20px köşe, iç boşluk 16 / 20px, aralarında 12px). Kartta üstte başlık (13/18 SemiBold, beyaz) + 12px altında
 // açıklama (12/16 Medium, %70 beyaz), sağ altta 24px ok ikonu. Ortadaki (3.) yapay zeka kartının zemini hero görseli
 // (kart genişliğinin %269'u, üste hizalı), üstünde %12 koyu + 20px bulanıklık ve 198 × 99'luk arama kutusu görseli
-// (üstten 141px, ortalı). Kartların 60px altında açıklama (16/25 Medium, ikincil, 702px) ve 24px altında mavi buton.
+// (üstten 141px, ortalı). Kartların 60px altında açıklama (16/25 Medium, ikincil, 702px) ; buton yok (Figma 2026-12-03).
 // heroMorph (ana sayfa): bölüm saydam (hero görseli arkasından geçebilsin), başlık, yan kartlar, ortadaki kartın
 // katmanları ve alt metin hero'nun kaydırma ilerlemesiyle (--morph) sırayla belirir; başlık ise kartlar yerine
 // oturduktan sonra (data-morph="done") kelime kelime belirir (kullanıcı isteği: küçülen görselle çakışmasın). Hero
@@ -110,7 +110,8 @@ export function WhatWeDoCards({
   title: string;
   items: WhatWeDoCard[];
   description: string;
-  cta: { label: string; href: string };
+  /** Açıklamanın altındaki buton (Figma 2026-12-03'te kaldırıldı; verilmezse görünmez) */
+  cta?: { label: string; href: string };
   heroMorph?: boolean;
   className?: string;
 }) {
@@ -231,13 +232,15 @@ export function WhatWeDoCards({
           <p className="max-w-[702px] text-center text-[15px] leading-[21px] font-medium tracking-[-0.16px] text-foreground-secondary md:text-base md:leading-[25px]">
             {description}
           </p>
-          <a
-            href={cta.href}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-[22px] text-sm leading-[19px] font-medium tracking-[-0.14px] text-(--color-white) transition-opacity hover:opacity-85"
-          >
-            {cta.label}
-            <ChevronRight aria-hidden="true" strokeWidth={2} className="size-[18px]" />
-          </a>
+          {cta && (
+            <a
+              href={cta.href}
+              className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-[22px] text-sm leading-[19px] font-medium tracking-[-0.14px] text-(--color-white) transition-opacity hover:opacity-85"
+            >
+              {cta.label}
+              <ChevronRight aria-hidden="true" strokeWidth={2} className="size-[18px]" />
+            </a>
+          )}
         </div>
       </div>
     </section>

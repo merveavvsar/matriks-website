@@ -1,7 +1,7 @@
 import { AiScrollSection } from "@/components/home/ai-scroll-section";
 import { CorporateProducts } from "@/components/home/corporate-products";
 import { FaqSection } from "@/components/shared/faq-section";
-import { faqs } from "@/lib/faqs";
+import { homeFaqs } from "@/lib/faqs";
 import { Metrics, type Metric } from "@/components/home/metrics";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
@@ -30,7 +30,7 @@ const partnerLogos: MarqueeLogo[] = [
 
 // Ne yapıyoruz (Figma "Section: Ne yapıyoruz" 5525:55848, 5 kart): başlıklar ve açıklamalar Figma'dan; kart zeminleri
 // Figma'dan indirildi (public/images/what-we-do-v5/).
-// TODO: "Veri ve İçerik Sağlama" ve "Algoritmik Ürünler" açıklamaları Figma'da lorem ipsum; geçici metin
+// Kart açıklamaları Figma'daki güncel metinlerle yenilendi (kullanıcı isteği, 2026-12-16)
 const whatWeDo: WhatWeDoCard[] = [
   {
     title: "Bireysel Platformlar",
@@ -50,21 +50,22 @@ const whatWeDo: WhatWeDoCard[] = [
   },
   {
     title: "Kurumlara Özel Çözümler",
-    description: "Kurumunuza özel veri ve işlem altyapısı.",
+    description: "Kurumunuza özel OMS, risk yönetimi ve işlem altyapısı.",
     art: "corporate",
   },
   {
     title: "Algoritmik Ürünler",
-    description: "Stratejilerinizi geliştirin, test edin ve otomatikleştirin.",
+    description: "Stratejinizi kodlayın, emirleriniz otomatik iletilsin.",
     art: "algo",
   },
 ];
 
 // Rakamlar (Figma "Section: Rakamlarla Matriks" 5493:50242): değerler, etiketler ve bar yükseklikleri (554px'lik bar
-// alanına oranla 90 / 217 / 542) Figma'dan
+// alanına oranla 90 / 217 / 542) Figma'dan. Kurumsal müşteri 200+ (Figma, 2026-12-16); aktif kullanıcı Figma'da
+// "Binlerce" yazsa da 500B+ olarak kalıyor (kullanıcı isteği, 2026-12-16)
 const metrics: Metric[] = [
-  { label: "Yıllık tecrübe", value: 30, suffix: "+", bar: 90 / 554 },
-  { label: "Kurumsal müşteri", value: 150, suffix: "+", bar: 217 / 554 },
+  { label: "Yıllık tecrübe", value: 23, suffix: "+", bar: 90 / 554 },
+  { label: "Kurumsal müşteri", value: 200, suffix: "+", bar: 217 / 554 },
   { label: "Aktif kullanıcı", value: 500, suffix: "B+", bar: 542 / 554, highlight: true },
 ];
 
@@ -76,7 +77,7 @@ const individualProducts: ProductShowcase[] = [
     id: "iqx",
     title: "IQx: Yeni nesil yatırım deneyimi",
     description:
-      "Yeni nesil yatırım deneyimi IQx şimdi beta'da. Sade arayüzü ve akıllı araçlarıyla portföyünüzü yönetin, piyasayı ilk keşfedenlerden olun.",
+      "Yeni nesil yatırım deneyimi IQx şimdi beta'da. Sade arayüzü ve akıllı araçlarıyla portföyünüzü tek ekrandan yönetin, piyasanın geleceğini ilk deneyimleyenlerden olun.",
     href: "/urunler/iqx",
     image: `${P6}/iqx.jpg`,
   },
@@ -84,7 +85,7 @@ const individualProducts: ProductShowcase[] = [
     id: "web-trader",
     title: "Matriks WebTrader",
     description:
-      "Kurulum gerektirmeden tarayıcıdan gerçek zamanlı fiyatlara, gelişmiş grafiklere ve haberlere erişin; analizinize her yerden devam edin.",
+      "Kurulum gerektirmeden tarayıcınızdan gerçek zamanlı fiyatlara, gelişmiş grafiklere ve haberlere ulaşın; emirlerinizi dilediğiniz bilgisayardan kolayca iletin.",
     href: "#matriks-web-trader",
     image: `${P6}/webtrader.jpg`,
   },
@@ -92,16 +93,16 @@ const individualProducts: ProductShowcase[] = [
     id: "matriks-iq",
     title: "MatriksIQ Veri Terminali",
     description:
-      "Masaüstü veri ve analiz terminali; derinlik, tarama, teknik analiz ve haber akışı tek ekranda. Piyasayı profesyonel araçlarla izleyin.",
+      "Derinlik, tarama, teknik analiz ve haber akışı tek ekranda. Yapay zeka destekli analizler, bulut desteği ve sesli komutla masaüstünde profesyonel bir deneyim.",
     href: "#matriks-iq",
     image: `${P6}/matriks-iq.jpg`,
   },
   {
     id: "mobil-iq",
-    // Figma'da "Matriks Mobile IQ"; menü ve footer'da "Matriks Mobil IQ"
-    title: "Matriks Mobile IQ",
+    // Figma'da artık "Matriks Mobil IQ" (menü ve footer'la aynı; kullanıcı isteği, 2026-12-16)
+    title: "Matriks Mobil IQ",
     description:
-      "Piyasa cebinizde, kesintisiz. Canlı veri, fiyat alarmları ve emir yönetimiyle yatırımlarınızı her an, her yerden kolayca takip edin.",
+      "Borsa, döviz, altın ve kripto verileri cebinizde. 80'den fazla indikatör, fiyat alarmları ve tek dokunuşla emir ile BIST Pay ve VİOP'ta her yerden işlem yapın.",
     href: "#matriks-mobil-iq",
     image: `${P6}/mobil-iq.jpg`,
   },
@@ -109,7 +110,7 @@ const individualProducts: ProductShowcase[] = [
     id: "prime",
     title: "Matriks Prime Veri Terminali",
     description:
-      "Kurumsal düzeyde derinlik ve hız; profesyonel işlem masaları için gelişmiş analiz, tarama ve veri altyapısı tek bir terminalde bir arada.",
+      "Kurumsal düzeyde derinlik ve hız. Yüksek frekanslı veri, gelişmiş tarama ve kod yazmadan işlem robotu kurma imkânıyla profesyonel işlem masaları için tasarlandı.",
     href: "#matriks-prime-veri-terminali",
     image: `${P6}/prime.jpg`,
   },
@@ -120,7 +121,7 @@ const SHOW_RESOURCES = false;
 const SHOW_SUPPORT = false; // WhatsApp destek
 const SHOW_CORPORATE = false; // Kurumsal Çözümler
 
-// Kaynaklar: görseller assets/resources altından (public/images/resources). TODO: Blog metni ve linkler geçici
+// Kaynaklar: görseller assets/resources altından (public/images/resources). TODO: Blog metni geçici; blog kartları Eğitim > Blog sayfasına gider (kullanıcı isteği, 2026-12-16)
 const resources: ResourceItem[] = [
   {
     id: "blog-yapay-zeka",
@@ -128,7 +129,7 @@ const resources: ResourceItem[] = [
     title: "Yapay Zeka Destekli Analizle Piyasayı Okumak",
     description:
       "Yapay zeka araçlarının teknik ve temel analize nasıl eşlik ettiğini örneklerle anlatıyoruz; doğru soruları sormak için ipuçları.",
-    href: "#blog",
+    href: "/egitim/blog",
     src: "/images/resources/blog-yapay-zeka.webp?v=ea0cc00f",
   },
   {
@@ -137,7 +138,7 @@ const resources: ResourceItem[] = [
     title: "Sert Düşüşlerde Portföyünüzü Nasıl Korursunuz?",
     description:
       "Volatil dönemlerde riskinizi yönetmenize yardımcı olacak temel stratejileri ve Matriks araçlarını derledik.",
-    href: "#blog",
+    href: "/egitim/blog",
     // Görselin sağ kenarındaki fare imleci kırpıldı (assets/resources/blog-piyasa-dususu.webp)
     src: "/images/resources/blog-piyasa-dususu.webp?v=5c893142",
   },
@@ -164,14 +165,13 @@ export default function Home() {
         {/* Hero (Figma 5509:53397): koyu, katmanlı animasyonlu sahne */}
         <Hero />
         {/* Ne yapıyoruz (Figma 5525:55848): koyu, hero'dan devam eder; masaüstünde hero görseli kaydırınca ortadaki
-            yapay zeka kartına küçülür (heroMorph). TODO: açıklama Figma'da yer tutucu (lorem ipsum), buton linki geçici */}
+            yapay zeka kartına küçülür (heroMorph). Figma 2026-12-03: altındaki buton kaldırıldı */}
         <WhatWeDoCards
           heroMorph
           id="ne-yapiyoruz"
           title="Yatırımın her adımında"
           items={whatWeDo}
-          description="Bireysel yatırımcılardan aracı kurumlara kadar herkes için veri, analiz ve işlem altyapısı sunuyoruz. 30 yılı aşkın tecrübemizle piyasanın her adımında yanınızdayız."
-          cta={{ label: "Kurumsal Çözümler", href: "#kurumsal-cozumler" }}
+          description="İşlem platformlarından piyasa verisine, algoritmik işlemden yapay zekaya kadar yatırımın her adımı için çözüm üretiyoruz. 23 yılı aşkın tecrübemizle her zaman yanınızdayız."
         />
         {/* Canlı borsa (Figma 5493:50224): koyu, Ne yapıyoruz'un altında; kartlar hisse sayfalarına gider */}
         <MarketCards id="piyasalar" title={"Tek bakışta\ntüm piyasalar"} note="Veriler 15 dk gecikmelidir." />
@@ -179,20 +179,20 @@ export default function Home() {
         <LogoMarquee logos={partnerLogos} title="Finansın Değer Katan Paydaşı" />
         {/* Bireysel Ürünler açık zeminde */}
         <div data-theme="inverse" className="bg-background">
-          {/* TODO: açıklama Figma'da yer tutucu (lorem ipsum); başlıkta Figma'daki "yatırımcılara" → "yatırımcıya" */}
+          {/* Başlıkta Figma'daki "yatırımcılara" → "yatırımcıya" */}
           <ProductStack
             id="urunlerimiz"
             title={"Her yatırımcıya uygun\ngüçlü araçlar tek çatıda"}
-            description="Masaüstünden mobile, başlangıç seviyesinden profesyonel işlem masalarına kadar ihtiyacınıza uygun Matriks ürününü keşfedin."
+            description="Masaüstünden web'e, mobilden profesyonel veri terminaline kadar ihtiyacınıza uygun platformu seçin. Gerçek zamanlı veri, analiz ve işlem tek hesapla elinizin altında."
             items={individualProducts}
           />
         </div>
         <div data-theme="inverse" className="bg-background">
-          {/* Rakamlar (Figma 5493:50242): beyaz zemin. TODO: açıklama Figma'da yer tutucu (lorem ipsum) */}
+          {/* Rakamlar (Figma 5493:50242): beyaz zemin */}
           <Metrics
             id="rakamlar"
             title="Güvenle büyüyen ekosistem"
-            description="30 yılı aşkın tecrübemiz, yüzlerce kurumsal müşterimiz ve yüz binlerce aktif kullanıcımızla finansal veri ve teknoloji ekosistemini birlikte büyütüyoruz."
+            description="23 yılı aşkın tecrübemiz, yüzlerce kurumsal müşterimiz ve yüz binlerce aktif kullanıcımızla finansal veri ve teknoloji ekosistemini birlikte büyütüyoruz."
             metrics={metrics}
             // TODO: "Hemen başla" linki geçici (Figma'da hedef yok)
             cta={{ label: "Hemen başla", href: "#urunlerimiz" }}
@@ -228,15 +228,15 @@ export default function Home() {
           />
         )}
         {/* Sık sorulan sorular (Figma 5493:50354, ortalı görünüm): açık tema, Matriks AI'ın beyaz bitişinden sonra.
-              TODO: "Tüm soruları gör" linki geçici */}
+              "Tüm soruları gör" Eğitim > SSS sayfasına gider (kullanıcı isteği, 2026-12-16) */}
         <div data-theme="inverse">
           <FaqSection
             centered
             id="sss"
             title="Sık sorulan sorular"
             description="Aradığınız cevabı bulamadınız mı?"
-            link={{ label: "Tüm soruları gör", href: "#sss" }}
-            items={faqs}
+            link={{ label: "Tüm soruları gör", href: "/egitim/sikca-sorulan-sorular" }}
+            items={homeFaqs}
           />
         </div>
       </main>

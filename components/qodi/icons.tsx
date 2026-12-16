@@ -227,3 +227,21 @@ export function XIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+// Büyütme: yan paneldeki cevabı tam sayfa açar (çapraz iki ok)
+export function ExpandIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" width={18} height={18} viewBox="0 0 18 18" fill="none" className={className}>
+      <path d="M11 3.5H14.5V7M14.5 3.5L10.25 7.75M7 14.5H3.5V11M3.5 14.5L7.75 10.25" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" />
+    </svg>
+  );
+}
+
+// Yeni sohbet (yan panel): sade artı, büyüt ve kapat ikonlarıyla aynı çizgi
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" width={18} height={18} viewBox="0 0 18 18" fill="none" className={className}>
+      <path d="M9 3.5V14.5M3.5 9H14.5" strokeWidth="1.5" strokeLinecap="round" stroke="currentColor" />
+    </svg>
+  );
+}

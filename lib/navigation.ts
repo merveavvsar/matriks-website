@@ -1,6 +1,54 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  AppWindow,
+  ArrowLeftRight,
+  BellRing,
+  Bitcoin,
+  BookOpen,
+  Bot,
+  Braces,
+  Building,
+  Calculator,
+  ChartLine,
+  CircleQuestionMark,
+  CirclePlay,
+  ClipboardList,
+  Database,
+  FileCode,
+  FilePen,
+  FileSpreadsheet,
+  FileText,
+  Files,
+  Globe,
+  Headset,
+  Info,
+  Landmark,
+  LayoutTemplate,
+  Leaf,
+  ListChecks,
+  Mail,
+  Megaphone,
+  Milestone,
+  Monitor,
+  Network,
+  Newspaper,
+  PenLine,
+  RadioTower,
+  Scale,
+  ShieldCheck,
+  Smartphone,
+  Users,
+  Wrench,
+  Zap,
+} from "lucide-react";
+
 export type MenuItem = {
   title: string;
   href: string;
+  /** Açılır menüde başlığın solundaki küçük ikon (referans: soluk kutuda gri ikon) */
+  icon?: LucideIcon;
+  /** Başlığın altındaki kısa açıklama; yalnızca Ürünler menüsünde (kullanıcı isteği, 2026-12-09) */
+  description?: string;
 };
 
 export type MenuGroup = {
@@ -9,7 +57,8 @@ export type MenuGroup = {
   items: MenuItem[];
 };
 
-/** Menünün sağındaki öne çıkan alan (görsel, başlık, kısa metin ve link) */
+/** Menünün sağındaki öne çıkan alan: üstte etiket ve link, altında görsel (masaüstünde başlık ve kısa metin gösterilmez,
+ *  Figma 2026-12-09; başlık mobil menüdeki linkte kullanılır) */
 export type MenuFeature = {
   eyebrow: string;
   title: string;
@@ -18,15 +67,26 @@ export type MenuFeature = {
   href: string;
   /** Site dışına giden link; yeni sekmede açılır */
   external?: boolean;
-  /** Görsel (Figma'dan, olduğu gibi) */
-  image: string;
+  /** Görsel (Figma'dan, olduğu gibi); yoksa `icon` soluk zeminli kutunun ortasında gösterilir */
+  image?: string;
+  /** Görsel yerine kutunun ortasındaki ikon (ör. Matriks AI) */
+  icon?: string;
+  /** Sütunun arka planındaki saydam piksel görsel (Figma'dan, alta yaslı) */
+  background?: string;
+  /** Sütunu baştan sona kaplayan görsel (Figma'dan) */
+  cover?: string;
+  /** Etiket beyaz (koyu / renkli kaplayan görselin üstünde) */
+  inverted?: boolean;
 };
 
 export type Menu = {
   /** Her sütun bir grup: etiket, linkler ve altta sıra numarası */
   columns: MenuGroup[];
-  /** Sağdaki öne çıkan alan (Ürünler menüsünde "Yenilikler") */
+  /** Sağdaki öne çıkan alan (Kurumsal: Yapay zeka, Eğitim: Zirve) */
   feature?: MenuFeature;
+  /** Linklerin altında tam genişlikte duyuru bandı: rozet (eyebrow), kalın başlık, kısa metin ve ok (Ürünler:
+   *  Kampanyalar; kullanıcı isteği, 2026-12-09). Görsel kullanılmaz */
+  banner?: MenuFeature;
 };
 
 export type NavLink = {
@@ -36,103 +96,300 @@ export type NavLink = {
   menu?: Menu;
 };
 
-// Metinler ve sıralama Figma'daki gibi (Ürünler 5390:35848, Eğitim 5390:36548, Bize Ulaşın 5394:37266).
-// TODO: Linkler geçici; gerçek adreslerle güncellenecek.
-const productGroups: MenuGroup[] = [
+// Metinler ve sıralama Figma'daki gibi (Navbar 5390:34650, 2026-12-06: Ürünler, Kurumsal, Piyasalar, Haber, Bizi Tanıyın,
+// Eğitim). Kurumsal ürünler Ürünler menüsünden ayrıldı, kendi menüsünde listelenir. Kurumsal ürün sayfaları olanların
+// linki sayfaya gider. Veri ve içerik sağlama ürünleri eskiden tek sayfada sekmeydi; artık her biri ayrı sayfa (2026-12-07).
+// TODO: Sayfası olmayan linkler geçici (#...); gerçek adreslerle güncellenecek.
+// Ürünler menüsü platforma göre üç grupta (kullanıcı isteği, 2026-12-09): Mobil, Web, Masaüstü; her ürünün başında
+// platform ikonu. Kısa açıklamalar Figma'daki gibi (Navbar Ürünler, 2026-12-09): IQx'inki Figma'dan; diğerleri ana
+// sayfadaki ürün kartı metinlerinden tek cümlelik özet, Figma'daki yer tutucu uzunluğunda (kullanıcı isteği, 2026-12-16)
+// "Algoritmik işlem ürünleri" bu gruplara girmediği için Ürünler menüsünden çıkarıldı (Kurumsal → Algoritmik işlem)
+const individualGroups: MenuGroup[] = [
   {
-    label: "Bireysel ürünler",
+    label: "Mobil",
     items: [
-      { title: "MatriksIQ Veri Terminali", href: "#matriksiq-veri-terminali" },
-      { title: "Matriks Mobil IQ", href: "#matriks-mobil-iq" },
-      { title: "Matriks Webtrader", href: "#matriks-web-trader" },
-      { title: "IQx", href: "/urunler/iqx" },
-      { title: "Prime Veri Terminali", href: "#matriks-prime-veri-terminali" },
-      { title: "Algoritmik işlem ürünleri", href: "#algoritmik-islem-urunleri" },
+      {
+        title: "IQx",
+        href: "/urunler/iqx",
+        icon: Smartphone,
+        description: "Yeni nesil yatırım deneyimi",
+      },
+      {
+        title: "Matriks Mobil IQ",
+        href: "#matriks-mobil-iq",
+        icon: Smartphone,
+        description: "Borsa, döviz, altın ve kripto verileri cebinizde",
+      },
     ],
   },
   {
-    label: "Kurumsal çözümler",
+    label: "Web",
     items: [
-      { title: "Veri ve içerik sağlayıcı servisler", href: "/urunler/veri-ve-icerik-saglayici-servisler" },
-      { title: "Ürün geliştirme", href: "#urun-gelistirme" },
-      { title: "Algoritmik işlem platformları", href: "#algoritmik-islem-platformlari" },
-      { title: "İçerik yönetim sistemi", href: "#icerik-yonetim-sistemi" },
-      { title: "OMS ürünleri", href: "#oms-urunleri" },
-      { title: "App in App", href: "#app-in-app" },
-      { title: "Mobil SDK", href: "#mobil-sdk" },
-      { title: "Veri hesaplama ve yayınlama hizmeti", href: "#veri-hesaplama-ve-yayinlama-hizmetleri" },
-      { title: "FX Trader", href: "#fx-trader" },
+      {
+        title: "Matriks Webtrader",
+        href: "#matriks-web-trader",
+        icon: Globe,
+        description: "Kurulum gerektirmeden tarayıcıdan işlem yapın",
+      },
+    ],
+  },
+  {
+    label: "Masaüstü",
+    items: [
+      {
+        title: "MatriksIQ Veri Terminali",
+        href: "#matriksiq-veri-terminali",
+        icon: Monitor,
+        description: "Derinlik, tarama ve analiz tek ekranda",
+      },
+      {
+        title: "Prime Veri Terminali",
+        href: "#matriks-prime-veri-terminali",
+        icon: Monitor,
+        description: "Kurumsal düzeyde derinlik ve hız",
+      },
     ],
   },
 ];
 
-// Öne çıkan alan (Figma 5390:35848, 2026-11-17): Matriks Zirve 2026 videosu. Açıklamadaki "güçlü" Figma'daki gibi
-// TODO: "Hemen izle" linki geçici (video adresi verilmedi)
-const productsFeature: MenuFeature = {
-  eyebrow: "Matriks Zirve 2026",
+const corporateGroups: MenuGroup[] = [
+  {
+    label: "Veri ve içerik sağlama",
+    items: [
+      // Figma'da "XLM Feeder" yazıyor; ürünün adı XML Feeder (eski sitede ve sayfada öyle)
+      {
+        title: "Matriks Analist API",
+        href: "/urunler/matriks-analist",
+        icon: Braces,
+      },
+      { title: "XML Feeder", href: "/urunler/xml-feeder", icon: FileCode },
+      {
+        title: "Stream Server",
+        href: "/urunler/stream-server",
+        icon: RadioTower,
+      },
+      { title: "DB Matriks", href: "/urunler/db-matriks", icon: Database },
+      {
+        title: "İçerik yönetim sistemi",
+        href: "/urunler/icerik-yonetim-sistemi",
+        icon: LayoutTemplate,
+      },
+    ],
+  },
+  {
+    // Metinler ve sıralama Figma'daki gibi (6424:6441, 2026-12-07). Figma'da "FIX gateaway sitemleri" yazıyor;
+    // "FIX gateway sistemleri" olarak düzeltildi
+    label: "Kurumsal altyapı",
+    items: [
+      {
+        title: "Ürün geliştirme",
+        href: "/urunler/urun-gelistirme",
+        icon: Wrench,
+      },
+      {
+        title: "Emir yönetim sistemleri",
+        href: "/urunler/emir-yonetim-sistemleri",
+        icon: ClipboardList,
+      },
+      {
+        title: "Portföy risk yönetim sistemleri",
+        href: "/urunler/portfoy-risk-yonetim-sistemleri",
+        icon: ShieldCheck,
+      },
+      {
+        title: "FIX gateway sistemleri",
+        href: "/urunler/fix-gateway-sistemleri",
+        icon: Network,
+      },
+      {
+        title: "ADK push server",
+        href: "/urunler/adk-push-server",
+        icon: BellRing,
+      },
+      {
+        title: "Kurum markalı uygulamalar",
+        href: "/urunler/kurum-markali-uygulamalar",
+        icon: AppWindow,
+      },
+      {
+        title: "Kripto borsa altyapısı",
+        href: "/urunler/kripto-borsa-altyapisi",
+        icon: Bitcoin,
+      },
+      {
+        title: "Veri hesaplama ve yayınlama",
+        href: "/urunler/veri-hesaplama-ve-yayinlama",
+        icon: Calculator,
+      },
+      { title: "FX Trader", href: "/urunler/fx-trader", icon: ArrowLeftRight },
+    ],
+  },
+  {
+    label: "Algoritmik işlem",
+    items: [
+      { title: "FinALGO", href: "/urunler/finalgo", icon: Bot },
+      // Figma'da "HTF" yazıyor; ürünün adı HFT (eski sitede öyle)
+      { title: "HFT", href: "/urunler/hft", icon: Zap },
+      // Piyasa yapıcılık ürünü: Fast OMS Market Maker sayfası (2026-12-08; önceden geçici "#piyasa-yapiciligi")
+      {
+        title: "Piyasa yapıcılığı",
+        href: "/urunler/fast-oms-market-maker",
+        icon: Scale,
+      },
+    ],
+  },
+];
+
+// Ürünler menüsünün altındaki duyuru bandı: Kasım kampanyası (kullanıcı isteği, 2026-12-09; önceden "IQx beta şimdi
+// yayında!"). Metin kampanya görselinden (public/images/nav/kampanya.jpg). TODO: Kampanya sayfası yok; link geçici
+const campaignFeature: MenuFeature = {
+  eyebrow: "Kampanyalar",
+  title: "Kasım kampanyası",
+  description: "26, 27, 28 Kasım’da aylık yerine 6 veya 12 aylık seçin, avantajlı abone olun.",
+  cta: "Keşfet",
+  href: "#kampanyalar",
+  image: "/images/nav/kampanya.jpg",
+};
+
+// Kurumsal menüsünün sağındaki alan (Figma "Feature" 6738:2262, 2026-12-09 güncellemesi; önceden soluk kutuda ikon ve
+// piksel dağ): sütunu kaplayan Matriks AI görseli, üstte beyaz "Matriks AI" etiketi ve Keşfet linki. Başlık ve açıklama
+// masaüstünde gösterilmez (mobil menüdeki link başlığı)
+const aiFeature: MenuFeature = {
+  eyebrow: "Matriks AI",
+  title: "Matriks AI’yı incele. Daha kişisel. Daha güçlü.",
+  description: "Matriks verileriyle çalışan yapay zeka asistanına sorularınızı sorun.",
+  cta: "Keşfet",
+  href: "/qodi",
+  cover: "/images/nav/kurumsal-matriks-ai.webp",
+  inverted: true,
+};
+
+// Eğitim menüsünün sağındaki alan (Figma "Feature" 6738:2332, 2026-12-09 güncellemesi; önceden çerçeveli video görseli):
+// sütunu kaplayan Matriks Zirve '26 görseli (logo ve gri piksel zemin tek görselde), üstte soluk "Etkinlik" etiketi ve
+// İzle linki. Başlık ve açıklama masaüstünde gösterilmez
+// TODO: "İzle" linki geçici (video adresi verilmedi)
+const zirveFeature: MenuFeature = {
+  eyebrow: "Etkinlik",
   title: "Sermaye piyasalarının yapay zeka ile dönüşümü",
   description:
     "Yapay zekanın sermaye piyasalarına güçlü, finansal teknolojilerdeki kullanımı ve yarının fırsatlarını birlikte konuştuk.",
-  cta: "Hemen izle",
+  cta: "İzle",
   href: "#matriks-zirve",
-  image: "/images/nav/zirve-2026.jpg",
+  cover: "/images/nav/egitim-matriks-zirve-26.webp",
 };
 
-// Eğitim menüsü (kullanıcı isteği): Eğitici videolar, Blog ve Sık sorulan sorular /egitim altındaki sayfalara gider.
-// TODO: Yardım dökümanları ve Destek sayfaları henüz yok, linkler geçici
+// Eğitici videolar, Blog ve SSS /egitim sayfalarına gider (GitHub'daki Eğitim güncellemesiyle birleştirildi, 2026-12-16).
+// TODO: Yardım dokümantasyonları ve Destek sayfaları henüz yok, linkler geçici. Figma'da "Yardım Dökümasyonları" yazıyor; "Yardım dokümantasyonları" olarak düzeltildi
 const educationGroup: MenuGroup = {
   label: "Eğitim içerikleri",
   items: [
-    { title: "Eğitici videolar", href: "/egitim/egitici-videolar" },
-    { title: "Blog", href: "/egitim/blog" },
-    { title: "Sık sorulan sorular", href: "/egitim/sikca-sorulan-sorular" },
-    { title: "Yardım Dökümanları", href: "#yardim-dokumanlari" },
-    { title: "Destek", href: "#destek" },
+    { title: "Eğitici videolar", href: "/egitim/egitici-videolar", icon: CirclePlay },
+    { title: "Blog", href: "/egitim/blog", icon: PenLine },
+    {
+      title: "Sık sorulan sorular",
+      href: "/egitim/sikca-sorulan-sorular",
+      icon: CircleQuestionMark,
+    },
+    {
+      title: "Yardım dokümantasyonları",
+      href: "#yardim-dokumantasyonlari",
+      icon: BookOpen,
+    },
+    { title: "Destek", href: "#destek", icon: Headset },
   ],
 };
 
-const contactGroups: MenuGroup[] = [
+const aboutGroups: MenuGroup[] = [
   {
     label: "Kurumsal",
     items: [
-      { title: "Matriks’e bakış", href: "#matrikse-bakis" },
-      { title: "Basında biz", href: "#basinda-biz" },
-      { title: "Kilometre taşları", href: "#kilometre-taslari" },
-      { title: "İletişim", href: "#iletisim" },
+      { title: "Matriks’e bakış", href: "#matrikse-bakis", icon: Building },
+      { title: "Basında biz", href: "#basinda-biz", icon: Newspaper },
+      {
+        title: "Kilometre taşları",
+        href: "#kilometre-taslari",
+        icon: Milestone,
+      },
+      { title: "İletişim", href: "#iletisim", icon: Mail },
     ],
   },
   {
     label: "Yatırımcı ilişkileri",
     items: [
-      { title: "Borsa bilgileri", href: "#borsa-bilgileri" },
-      { title: "Kurumsal yönetim", href: "#kurumsal-yonetim" },
-      { title: "Faaliyet raporları", href: "#faaliyet-raporlari" },
-      { title: "Mali tablo ve denetçi raporu", href: "#mali-tablo-ve-denetci-raporu" },
-      { title: "Sorumluluk beyanları", href: "#sorumluluk-beyanlari" },
-      { title: "İhraç belgeleri", href: "#ihrac-belgeleri" },
-      { title: "Özel durum açıklamaları", href: "#ozel-durum-aciklamalari" },
-      { title: "İçsel bilgi erişim listesi", href: "#icsel-bilgi-erisim-listesi" },
-      { title: "Sürdürülebilirlik raporları", href: "#surdurulebilirlik-raporlari" },
-      { title: "Sıkça sorulan sorular", href: "#sikca-sorulan-sorular" },
-      { title: "Bilgi toplumu hizmeti", href: "#bilgi-toplumu-hizmetleri" },
+      { title: "Borsa bilgileri", href: "#borsa-bilgileri", icon: ChartLine },
+      { title: "Kurumsal yönetim", href: "#kurumsal-yonetim", icon: Landmark },
+      {
+        title: "Faaliyet raporları",
+        href: "#faaliyet-raporlari",
+        icon: FileText,
+      },
+      {
+        title: "Mali tablo ve denetçi raporu",
+        href: "#mali-tablo-ve-denetci-raporu",
+        icon: FileSpreadsheet,
+      },
+      {
+        title: "Sorumluluk beyanları",
+        href: "#sorumluluk-beyanlari",
+        icon: FilePen,
+      },
+      { title: "İhraç belgeleri", href: "#ihrac-belgeleri", icon: Files },
+      {
+        title: "Özel durum açıklamaları",
+        href: "#ozel-durum-aciklamalari",
+        icon: Megaphone,
+      },
+      {
+        title: "İçsel bilgi erişim listesi",
+        href: "#icsel-bilgi-erisim-listesi",
+        icon: ListChecks,
+      },
+      {
+        title: "Sürdürülebilirlik raporları",
+        href: "#surdurulebilirlik-raporlari",
+        icon: Leaf,
+      },
+      {
+        title: "Sıkça sorulan sorular",
+        href: "#sikca-sorulan-sorular",
+        icon: CircleQuestionMark,
+      },
+      {
+        title: "Bilgi toplumu hizmeti",
+        href: "#bilgi-toplumu-hizmetleri",
+        icon: Info,
+      },
     ],
   },
   {
     label: "Kariyer",
-    items: [
-      { title: "Matriks’te hayat", href: "#matrikste-hayat" },
-      { title: "Açık pozisyonlar", href: "#acik-pozisyonlar" },
-    ],
+    items: [{ title: "Matriks’te hayat", href: "#matrikste-hayat", icon: Users }],
   },
 ];
 
-// Sıralama ve adlar Figma "Navbar"daki gibi (5214:2305, Eğitim menüsü 5390:36548): Ürünler, Piyasalar, Haber, Eğitim,
-// Bize Ulaşın, Destek. Haber açılır menüsüz, doğrudan Matriks Haber'e gider (eskiden Eğitim menüsünün altındaydı)
+// Sıralama ve adlar Figma "Navbar"daki gibi (5390:34650): Ürünler, Kurumsal, Piyasalar, Haber, Bizi Tanıyın, Eğitim.
+// Haber açılır menüsüz, doğrudan Matriks Haber'e gider. Destek artık Eğitim menüsünün içinde (üst barda ayrı link yok)
 export const navLinks: NavLink[] = [
-  { label: "Ürünler", href: "#urunlerimiz", menu: { columns: productGroups, feature: productsFeature } },
+  {
+    label: "Ürünler",
+    href: "#urunlerimiz",
+    menu: { columns: individualGroups, banner: campaignFeature },
+  },
+  {
+    label: "Kurumsal",
+    href: "#kurumsal",
+    menu: { columns: corporateGroups, feature: aiFeature },
+  },
   { label: "Piyasalar", href: "/piyasalar" },
   { label: "Haber", href: "/haberler" },
-  { label: "Eğitim", href: "#egitim", menu: { columns: [educationGroup] } },
-  { label: "Bize Ulaşın", href: "#bize-ulasin", menu: { columns: contactGroups } },
-  { label: "Destek", href: "#destek" },
+  {
+    label: "Bizi Tanıyın",
+    href: "#bizi-taniyin",
+    menu: { columns: aboutGroups },
+  },
+  {
+    label: "Eğitim",
+    href: "#egitim",
+    menu: { columns: [educationGroup], feature: zirveFeature },
+  },
 ];

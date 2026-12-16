@@ -30,7 +30,8 @@ export function CorporateProducts({ className }: { className?: string }) {
           <BentoCard
             title="Veri ve İçerik Sağlayıcı Servisler"
             description="Gerçek zamanlı piyasa verisi ve finansal içerik, sistemlerinize tek noktadan."
-            href="/urunler/veri-ve-icerik-saglayici-servisler"
+            // Ortak sayfa kalktı (ürünler ayrı sayfalar); kart ilk ürüne gider
+            href="/urunler/matriks-analist"
           >
             <DataFeedDemo />
           </BentoCard>
@@ -53,7 +54,7 @@ export function CorporateProducts({ className }: { className?: string }) {
             colSpan={7}
             title="İçerik Yönetim Sistemi"
             description="Haber, analiz ve duyuruları tek panelden hazırlayın; web, mobil ve terminalde aynı anda yayınlayın."
-            href="#icerik-yonetim-sistemi"
+            href="/urunler/icerik-yonetim-sistemi"
           >
             <CmsDemo />
           </BentoCard>
@@ -69,7 +70,7 @@ export function CorporateProducts({ className }: { className?: string }) {
           <BentoCard
             title="Mobil SDK"
             description="Mobil uygulamalarınıza hazır finans bileşenleri ekleyin."
-            href="#mobil-sdk"
+            href="/urunler/kurum-markali-uygulamalar#mobil-sdk"
           >
             <MobileSdkDemo />
           </BentoCard>

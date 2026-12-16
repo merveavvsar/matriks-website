@@ -4,6 +4,28 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PixelImage, type PixelTones } from "@/components/ui/pixel-image";
+
+// Ürünler bölümündeki pikselli dağın ışık-gölge tonları (koyudan açığa), görseldeki gibi açık bej. Dağ arka planda
+// sakin dursun diye (kullanıcı isteği, 2026-12-08) aralık dar tutulur: en koyu ton gold-300'ün biraz altında, en açık ton
+// beyaza yakın; aradaki ara tonlar kütüphanede yok (kullanıcı yakın tonlara izin verdi). Işık alan yamaçlarda soluk krem
+const MOUNTAIN_TONES: PixelTones = {
+  bands: [
+    "#cdc5b6",
+    "#d2cbbe",
+    "--color-gold-300",
+    "#dcd7cd",
+    "#e1ddd5",
+    "#e6e3dc",
+    "--color-gold-200",
+    "#f0ede9",
+    "--color-gold-100",
+    "#f8f7f5",
+  ],
+  accent: "#f5efe2",
+  accentLight: "#fbf8f2",
+  spark: "--color-white",
+};
 
 export type ProductShowcase = {
   id: string;
@@ -91,7 +113,7 @@ function Card({
 }
 
 // Bireysel ürünler (Figma "Section: Bireysel Ürünler" 5528:59313): açık tema, Background Muted; üstte 80px, altta 120px.
-// Ortada başlık (46/54 SemiBold, -1px, iki satır) ve 16px altında açıklama (16/21 Medium, ikincil, 610px); 60px altında
+// Ortada başlık (46/54 SemiBold, -1px, iki satır) ve 16px altında açıklama (16/25 Medium, ikincil, 700px); 60px altında
 // 960px'lik ürün kartları (aralarında 48px): beyaz, 24px köşe, 24px iç boşluk, hafif gölge; solda 464 × 378 görsel (14px
 // köşe), sağda başlık (24/30 SemiBold), 20px altında açıklama (14/19 Medium, soluk), altta "Daha fazla öğren ›" (soluk
 // hap). Altta dağ silueti (hero'daki görsel, yatay çevrilmiş, "exclusion" karışımıyla açık tonda).
@@ -151,21 +173,14 @@ export function ProductStack({
       )}
     >
       {/* overflow-clip: overflow-hidden kartların yapışmasını (sticky) bozardı */}
-      {/* Dağ silueti (Figma: 1920 × 669, bölümün altında) */}
+      {/* Dağ silueti (Figma: 1920 × 669, bölümün altında). Aynı görsel ve maske, iletişim bölümündeki manzara gibi
+          kare kare piksellere çevrilerek çizilir (kullanıcı isteği, 2026-12-08): desen iletişim bölümündeki manzarayla
+          ve ışık-gölgesi aynı, renkler bej (gold) tonları */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[669px] w-[max(1920px,100%)] -translate-x-1/2 -scale-x-100 mix-blend-exclusion"
+        className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[669px] w-[max(1920px,100%)] -translate-x-1/2"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-v3/mountain.jpg"
-          alt=""
-          width={2065}
-          height={631}
-          loading="lazy"
-          className="size-full max-w-none select-none"
-          style={{ maskImage: "url(/images/hero-v3/mountain-mask.png)", maskSize: "100% 100%" }}
-        />
+        <PixelImage src="/images/hero-v3/mountain.jpg" maskSrc="/images/hero-v3/mountain-mask.png" tones={MOUNTAIN_TONES} flipX />
       </div>
 
       {/* Masaüstünde kart (426px) ekranın dikey ortasına sabitlenir (navbar aşağı kaydırırken gizlendiği için tam ekran
@@ -177,7 +192,7 @@ export function ProductStack({
           <h2 className="text-[34px] leading-[1.15] font-semibold tracking-[-0.8px] md:text-[46px] md:leading-[54px] md:tracking-[-1px] md:whitespace-pre-line">
             {title}
           </h2>
-          <p className="max-w-[610px] text-[15px] leading-[21px] font-medium tracking-[-0.16px] text-foreground-secondary md:text-base">
+          <p className="max-w-[700px] text-[15px] leading-[21px] font-medium tracking-[-0.16px] text-foreground-secondary md:text-base md:leading-[25px]">
             {description}
           </p>
         </div>

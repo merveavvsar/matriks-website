@@ -11,7 +11,8 @@ import { stocks } from "@/lib/stock-data";
 
 export const metadata: Metadata = {
   title: "Matriks Haber — Matriks",
-  description: "Piyasa, ekonomi, şirket ve sektör haberleri; son dakika gelişmeleri, aracı kurum önerileri ve raporlar.",
+  description:
+    "Piyasa, ekonomi, şirket ve sektör haberleri; son dakika gelişmeleri, aracı kurum önerileri ve raporlar.",
   alternates: { canonical: "/haberler" },
 };
 
@@ -41,8 +42,16 @@ const sortKey = (time: string) => {
 export default function HaberlerPage() {
   const rows = getMarketRows().filter((r) => !r.isIndex);
   const data: NewsPageData = {
-    gainers: rows.filter((r) => r.change > 0).sort((a, b) => b.change - a.change).slice(0, 5).map(toRow),
-    losers: rows.filter((r) => r.change < 0).sort((a, b) => a.change - b.change).slice(0, 5).map(toRow),
+    gainers: rows
+      .filter((r) => r.change > 0)
+      .sort((a, b) => b.change - a.change)
+      .slice(0, 5)
+      .map(toRow),
+    losers: rows
+      .filter((r) => r.change < 0)
+      .sort((a, b) => a.change - b.change)
+      .slice(0, 5)
+      .map(toRow),
     gainersHref: listPath("yukselenler"),
     losersHref: listPath("dusenler"),
     // Hisse adı ve günlük değişim sitedeki hisse verisinden (yoksa ad = sembol, değişim yok)
@@ -60,7 +69,8 @@ export default function HaberlerPage() {
 
   return (
     <>
-      <Navbar />
+      {/* Navbar zemini sayfayla aynı soluk zemin (Figma güncellemesi, 2026-12-10) */}
+      <Navbar muted="zemin" />
       <main data-theme="inverse" className="bg-background text-foreground">
         <NewsPage
           data={data}
@@ -72,7 +82,8 @@ export default function HaberlerPage() {
                   <h1 className="text-[35px] leading-[44px] font-semibold tracking-[-1px] text-foreground">
                     Matriks Haber
                   </h1>
-                  <p className="mt-2 text-[15px] leading-5 tracking-[-0.15px] text-foreground-muted">
+                  {/* Açıklama 15/23 (Figma güncellemesi, 2026-12-10; önce 15/20) */}
+                  <p className="mt-2 text-[15px] leading-[23px] tracking-[-0.15px] text-foreground-muted">
                     Piyasa, ekonomi ve şirket gündemi; son dakika gelişmeleri, analizler ve aracı kurum raporları.
                   </p>
                 </div>

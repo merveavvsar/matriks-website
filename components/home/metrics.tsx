@@ -70,7 +70,7 @@ function CountUp({ metric, start, delay }: { metric: Metric; start: boolean; del
 
 // Rakamlarla Matriks (Figma "Section: Rakamlarla Matriks" 5493:50242, 2026-11-18 güncellemesi): açık tema, üstte ve
 // altta 130px. 1232px'lik alanda solda sütunların boyu kadar uzanan blok (üstte 24px, altta 42px): üstte renkli ikonlar
-// (Figma'dan tek SVG; düz renk karolar, 2026-11-23), 32px altında başlık (46/54 SemiBold, -1px); en altta açıklama (16/21 Medium, ikincil) ve 32px
+// (Figma'dan tek SVG; düz renk karolar, 2026-11-23), 32px altında başlık (46/54 SemiBold, -1px); en altta açıklama (16/25 Medium, ikincil) ve 32px
 // altında birincil buton (44px hap, chevron). 48px sağında 3 sütun (238 × 598, sağda 1px çizgi, yanlarda 24px): altta
 // etiket (15/20 SemiBold, soluk), 24px üstünde bar (24px köşe, Background Muted; vurgulu bar Primary): değer (46/54
 // Medium; soluk / vurguluda beyaz) barın dibinde, en kısa barda ortada. Bölüm ekrana girince barlar sırayla uzar,
@@ -104,7 +104,7 @@ export function Metrics({ id, title, description, metrics, cta, className }: Met
             </h2>
           </div>
           <div className="flex flex-col items-start gap-8">
-            <p className="max-w-[420px] text-[15px] leading-5 font-medium tracking-[-0.15px] text-foreground-secondary md:text-base md:leading-[21px] md:tracking-[-0.16px]">
+            <p className="max-w-[420px] text-[15px] leading-5 font-medium tracking-[-0.15px] text-foreground-secondary md:text-base md:leading-[25px] md:tracking-[-0.16px]">
               {description}
             </p>
             {cta && (
