@@ -10,8 +10,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ChevronRight } from "lucide-react";
-import { FallingStars } from "@/components/home/falling-stars";
+import { TwinklingPixels } from "@/components/home/twinkling-pixels";
 import { HERO_STARS, LIGHT_PATH, LINE_PATH } from "@/lib/hero-scene";
 import { addScrollInterceptor, getLenis } from "@/lib/scroll-control";
 import { cn } from "@/lib/utils";
@@ -355,7 +354,8 @@ function useHeroMorph(
     };
     const removeInterceptor = addScrollInterceptor(({ deltaY, event }) => {
       const lenis = getLenis();
-      if (!g || !lenis || !event.type.includes("wheel") || deltaY === 0) return true;
+      // Lenis durdurulduysa (Qodi kartı / paneli açık) geçiş oynamaz, sayfa kaymaz
+      if (!g || !lenis || lenis.isStopped || !event.type.includes("wheel") || deltaY === 0) return true;
       const now = performance.now();
       const gap = now - lastWheel;
       lastWheel = now;
@@ -407,8 +407,9 @@ function useHeroMorph(
 // hizalı: ekran daraldıkça görseller kırpılmadan küçülür (kullanıcı isteği). Bölüm en az 760px + piyasa şeridi; sahnenin
 // üstünde kalan alanı gökyüzünün en üst rengi doldurur. Telefonda sahne bölümü kaplar (yanlardan kırpılır). Katmanlar:
 // gökyüzü, yıldızlar, sırt ışığı, dağ, turuncu çizgi + noktalar, yürüyen adam, altta koyu geçiş. Metin 1232px'lik alanın
-// solunda, navbar'ın 76px altında (başlık 57/62 SemiBold, alt metin 16/21 Medium, 40px altında butonlar). Logolar
-// hero'nun altındaki ayrı şeritte (Figma 5656:78600). Giriş: yıldızlar düşer, başlık kelime kelime, dağ yükselir, ışık
+// ortasında, navbar'ın 76px altında (Figma 5517:53894: başlık 57/70 SemiBold, alt metin 16/25 Medium, ortalı; 40px
+// altında Qodi kutusu: kutu sabit katmandadır, components/layout/qodi-search.tsx; burada yalnızca yeri ayrılır). Logolar
+// hero'nun altındaki ayrı şeritte (Figma 5656:78600). Giriş: başlık kelime kelime, dağ yükselir, ışık
 // sırt boyunca kayar. Kaydırınca katmanlar farklı hızlarda hareket eder (parallax)
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -456,11 +457,7 @@ export function Hero() {
     >
       {/* Hero katmanı (gökyüzü + sahne + alttaki geçiş + metin): masaüstünde kaydırınca maskelenip "Ne yapıyoruz" kartına
           dönüşür. Maske hero kutusunda başlar (bölüm masaüstünde taşmaya açık) */}
-      <div
-        ref={visualRef}
-        className="absolute inset-0 origin-top-left"
-        style={{ clipPath: "inset(0px)" }}
-      >
+      <div ref={visualRef} className="absolute inset-0 origin-top-left" style={{ clipPath: "inset(0px)" }}>
         {/* Gökyüzü (Figma gradyanı; renkleri token'da olmadığı için görsel): masaüstünde sahne yüksekliğinde (62,5cqw) alta
             hizalı, üstte kalan alan gökyüzünün en üst rengiyle dolar; telefonda bölümü kaplar */}
         <motion.div
@@ -475,10 +472,10 @@ export function Hero() {
           aria-hidden="true"
           className="absolute bottom-0 left-1/2 aspect-[1920/1200] h-full -translate-x-[36%] translate-y-[8%] md:inset-x-0 md:h-auto md:w-full md:translate-x-0 md:translate-y-0"
         >
-          {/* Yıldızlar (Figma'da grup %30 saydam; parlarken %12–50 arası): sürekli düşüp parlar */}
+          {/* Gökyüzü pikselleri (Figma'daki yıldız konumlarında, grup yarı saydam): yerinde yumuşakça yanıp söner */}
           <motion.div style={{ y: starsY }} className="absolute inset-0">
             <motion.div style={{ x: starsX, y: starsMY }} className="absolute inset-0 opacity-50">
-              <FallingStars stars={HERO_STARS} sceneWidth={SW} sceneHeight={SH} />
+              <TwinklingPixels stars={HERO_STARS} sceneWidth={SW} sceneHeight={SH} />
             </motion.div>
           </motion.div>
           {/* Zemin: sırt ışığı, dağ, çizgi, adam birlikte yükselir ve birlikte kayar */}
@@ -547,17 +544,17 @@ export function Hero() {
 
         {/* Geçişte metin maskenin içinde yerinde kalır, sonlara doğru söner (--hero-p; yoksa 0 = görünür) */}
         <div style={{ opacity: "clamp(0, calc((0.85 - var(--hero-p, 0)) / 0.3), 1)" }}>
-          {/* Metin: masaüstünde 1232px'lik alanın solunda, navbar'ın 76px altında (Figma: hero tepesinden 140px) */}
+          {/* Metin: 1232px'lik alanda ortalı, navbar'ın 76px altında (Figma 5517:53894: hero tepesinden 140px) */}
           <motion.div
             style={{ y: textY, opacity: textOpacity }}
-            className="relative z-10 mx-auto flex w-full max-w-[calc(1232px+2*var(--container-padding))] flex-col gap-8 px-(--container-padding) pt-[calc(var(--nav-height)+24px)] lg:absolute lg:inset-x-0 lg:top-[calc(var(--nav-height)+76px)] lg:gap-10 lg:pt-0"
+            className="relative z-10 mx-auto flex w-full max-w-[calc(1232px+2*var(--container-padding))] flex-col items-center gap-8 text-center px-(--container-padding) pt-[calc(var(--nav-height)+24px)] lg:absolute lg:inset-x-0 lg:top-[calc(var(--nav-height)+76px)] lg:gap-10 lg:pt-0"
           >
-            <div className="flex flex-col gap-4">
-              <h1 className="text-[36px] leading-[1.15] font-semibold tracking-[-1px] md:text-[48px] lg:text-[57px] lg:leading-[70px]">
+            <div className="flex flex-col items-center gap-4">
+              <h1 className="text-[36px] leading-[1.15] font-semibold tracking-[-1px] md:text-[48px] md:leading-[65px]">
                 {words.map((line, l) => {
                   const offset = words.slice(0, l).reduce((n, prev) => n + prev.length, 0);
                   return (
-                    // Figma (5517:53894): iki satır tek metin bloğu (57/62)
+                    // Figma (5517:53894): iki satır tek metin bloğu, 48/65 Semibold (2026-12-09 güncellemesi; önceden 57/70)
                     <span key={l} className="md:block lg:whitespace-nowrap">
                       {line.map((word, i) => (
                         <span key={i}>
@@ -575,40 +572,19 @@ export function Hero() {
                   );
                 })}
               </h1>
-              {/* Alt metin Figma'dan (5517:53894) */}
+              {/* Alt metin Figma'dan (5517:53894): 15/23 Medium, en fazla 592px */}
               <p
-                className={cn(
-                  "max-w-[702px] text-[15px] leading-[21px] font-medium tracking-[-0.16px] md:text-base md:leading-[25px]",
-                  INTRO
-                )}
+                className={cn("max-w-[592px] text-[15px] leading-[23px] font-medium tracking-[-0.15px]", INTRO)}
                 style={{ animationDelay: `${afterTitle}ms` }}
               >
-                Anlık verilerden derinlemesine analizlere, piyasa haberlerinden işlem araçlarına; yatırım sürecinizin her
-                adımında Matriks yanınızda.
+                Anlık verilerden derinlemesine analizlere, piyasa haberlerinden işlem araçlarına; yatırım sürecinizin
+                her adımında Matriks yanınızda.
               </p>
             </div>
 
-            {/* Butonlar (kullanıcı isteği: Figma'nın tersine): önce "Ürünleri incele" (ikincil: Background Primary -
-                Muted, siyah yazı), sonra "Ücretsiz dene" (marka mavisi, beyaz yazı, sağda ok); 44px hap, 14/19 Medium,
-                aralarında 12px */}
-            <div
-              className={cn("flex flex-wrap items-center gap-3", INTRO)}
-              style={{ animationDelay: `${afterTitle + 120}ms` }}
-            >
-              <a
-                href="#urunlerimiz"
-                className="inline-flex h-11 items-center rounded-full bg-background-primary-muted px-[22px] text-sm leading-[19px] font-medium tracking-[-0.14px] text-black transition-opacity hover:opacity-85"
-              >
-                Ürünleri incele
-              </a>
-              <a
-                href="#indir"
-                className="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-[22px] text-sm leading-[19px] font-medium tracking-[-0.14px] text-(--color-white) transition-opacity hover:opacity-85"
-              >
-                Ücretsiz dene
-                <ChevronRight aria-hidden="true" strokeWidth={2} className="size-[18px]" />
-              </a>
-            </div>
+            {/* Qodi kutusunun hero'daki yeri (Figma "Input" 6694:32157: 580 × 56). Kutu sabit katmandadır; sayfanın en üstündeyken
+                buraya oturur, kaydırınca ekranın altına iner (components/layout/qodi-search.tsx) */}
+            <div data-qodi-dock aria-hidden="true" className="h-14 w-full max-w-[580px]" />
           </motion.div>
         </div>
       </div>

@@ -49,24 +49,26 @@ function GradientChevron() {
 /**
  * Piyasa liste sayfalarında başlığın altındaki Qodi bannerı (Figma 5973:46381).
  * Çerçeve yok; Figma "Shadow Hard/Extra small" gölgesi (#0A090B → grey-1100 token).
- * Arka plan görseli (sağdaki Qodi ikonu dahil) Figma'dan alındı.
+ * Arka plan: kullanıcının Figma'ya eklediği piksel görsel (Figma "Qodi banner" 5973:46302, 2026-12-09; sağdaki Qodi
+ * logosu görselin içinde): public/images/qodi/qodi-banner-pixel.png (4096 × 293), Figma'daki kırpımla (soldan %5 taşar)
  */
 export function QodiBanner({ topic, className }: { topic: string; className?: string }) {
   return (
     <aside
       aria-label="Qodi"
       className={cn(
-        "relative flex items-start gap-3 overflow-hidden rounded-[20px] py-5 pr-28 pl-6 md:pr-6",
+        "relative flex items-start gap-3 overflow-hidden rounded-[20px] bg-background py-5 pr-28 pl-6 md:pr-6",
         "shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-grey-1100)_5%,transparent),0_2px_2px_-1px_color-mix(in_srgb,var(--color-grey-1100)_4%,transparent),0_2px_12px_-1px_color-mix(in_srgb,var(--color-grey-1100)_10%,transparent)]",
         className,
       )}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/qodi-banner.png"
+        src="/images/qodi/qodi-banner-pixel.png"
         alt=""
         width={4096}
         height={293}
-        className="pointer-events-none absolute inset-0 size-full object-cover object-right"
+        className="pointer-events-none absolute top-[-0.16%] left-[-5.02%] h-[101.95%] w-[105.27%] max-w-none object-cover object-right"
       />
       <span className="relative">
         <QodiSpark />

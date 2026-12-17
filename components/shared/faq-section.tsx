@@ -166,7 +166,7 @@ export function FaqSection({
             {link && (
               <>
                 {" "}
-                <a href={link.href} className="font-semibold text-primary transition-opacity hover:opacity-80">
+                <a href={link.href} className="text-primary transition-opacity hover:opacity-80">
                   {link.label}
                 </a>
               </>

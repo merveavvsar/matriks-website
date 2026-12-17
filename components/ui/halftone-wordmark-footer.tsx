@@ -14,9 +14,11 @@
 //
 // Matriks uyarlaması: kök eleman <div> (sitenin kendi <footer>'ının içinde duruyor); üst satır (marka + sütunlar)
 // yalnızca label ya da sütun verildiğinde, alt çizgi yalnızca backToTop açıkken çiziliyor; yazı taşmadan alanın
-// genişliğine sığdırılıyor.
+// genişliğine sığdırılıyor. `pixel` verilirse noktalar yerine kare pikseller (iletişim bölümündeki manzara gibi): harfin
+// içi gürültü lekeleriyle verilen tonlardan, kenarları dağınık açık piksellerden; itme, yay ve dalga aynı.
 
 import * as React from "react";
+import { pixelFbm, pixelHash, pixelTone } from "@/lib/pixel-noise";
 
 export interface HalftonePalette {
   /** The footer background. */
@@ -74,6 +76,9 @@ export interface HalftoneWordmarkFooterProps {
   height?: string;
   /** Extra root class names. */
   className?: string;
+  /** Kare piksel modu: tonlar sırasıyla koyu, ana, orta, açık, vurgu, parlak (#rrggbb). İtilen piksel `warm` rengine döner.
+   *  `flat`: lekesiz; harfin içi ana ton, aralarında seyrek açık pikseller */
+  pixel?: { tones: string[]; flat?: boolean };
 }
 
 const PRESETS: { [K in HalftonePreset]: HalftonePalette } = {
@@ -214,15 +219,26 @@ export default function HalftoneWordmarkFooter({
   monoFamily = MONO_STACK,
   height = "560px",
   className = "",
+  pixel,
 }: HalftoneWordmarkFooterProps) {
   const colors = { ...(PRESETS[preset] || PRESETS.night), ...(palette || {}) };
   const rootRef = React.useRef(null as HTMLElement | null);
   const canvasRef = React.useRef(null as HTMLCanvasElement | null);
-  const opts = React.useRef({ colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark });
-  opts.current = { colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark };
-  const key = [wordmark, dotGap, crop, grain, fontFamily, fontWeight, colors.background, colors.ink, colors.warm].join(
-    "|"
-  );
+  const opts = React.useRef({ colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark, pixel });
+  opts.current = { colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark, pixel };
+  const key = [
+    wordmark,
+    dotGap,
+    crop,
+    grain,
+    fontFamily,
+    fontWeight,
+    colors.background,
+    colors.ink,
+    colors.warm,
+    pixel?.tones.join(",") ?? "",
+    pixel?.flat ? "flat" : "",
+  ].join("|");
 
   React.useEffect(() => {
     const root = rootRef.current;
@@ -244,6 +260,9 @@ export default function HalftoneWordmarkFooter({
     // Flat arrays: x, y, vx, vy, hx, hy, r per dot.
     let dots = new Float32Array(0);
     let count = 0;
+    // Piksel modunda her pikselin ton sırası (pixel.tones içinde)
+    let tones = new Uint8Array(0);
+    const tonesRgb = (opts.current.pixel?.tones ?? []).map((t) => hwfHex(t) || [255, 255, 255]);
     let grainTile = null as HTMLCanvasElement | null;
     const ink = hwfHex(opts.current.colors.ink) || [233, 228, 218];
     const warm = hwfHex(opts.current.colors.warm) || [233, 118, 43];
@@ -283,6 +302,8 @@ export default function HalftoneWordmarkFooter({
       const cols = Math.ceil(w / gap);
       const rows = Math.ceil(h / gap);
       const tmp = [];
+      const toneTmp: number[] = [];
+      const pixelMode = !!o.pixel && tonesRgb.length >= 6;
       for (let gy = 0; gy < rows; gy++) {
         for (let gx = 0; gx < cols; gx++) {
           // Coverage: average alpha over a 3×3 sample of the cell.
@@ -298,11 +319,34 @@ export default function HalftoneWordmarkFooter({
           if (cov < 0.06) continue;
           const hx = gx * gap + gap / 2;
           const hy = gy * gap + gap / 2;
+          if (pixelMode) {
+            // Kenar: kapsama oranında dağınık açık / parlak pikseller; iç: lekelere göre ton, çok seyrek boşluk ve
+            // parlak piksel. Kare tam hücre (aralarında 1px)
+            const rand = pixelHash(gx + 101, gy + 37);
+            let tone: number;
+            if (cov < 0.55) {
+              if (rand > cov * 1.1) continue;
+              tone = rand < cov * 0.55 ? 5 : 3;
+            } else {
+              if (rand < 0.004) continue;
+              tone = o.pixel!.flat
+                ? rand > 0.94
+                  ? 3
+                  : 1
+                : rand > 0.998
+                  ? 5
+                  : pixelTone(pixelFbm(gx * 0.045, gy * 0.07));
+            }
+            tmp.push(hx, hy, 0, 0, hx, hy, gap - 1);
+            toneTmp.push(tone);
+            continue;
+          }
           tmp.push(hx, hy, 0, 0, hx, hy, hwfRadius(cov, gap));
         }
       }
       dots = new Float32Array(tmp);
       count = tmp.length / 7;
+      tones = pixelMode ? new Uint8Array(toneTmp) : new Uint8Array(0);
 
       // A fixed tile of print grain, drawn once and laid over every frame.
       grainTile = document.createElement("canvas");
@@ -369,6 +413,23 @@ export default function HalftoneWordmarkFooter({
           dots[j + 3] = vy;
         }
         const k = hwfWarmth(x, y, hx, hy, 28);
+        if (tones.length) {
+          // Kare piksel: dinlenirken kendi tonu, itildikçe sıcak renge döner
+          const t = tonesRgb[tones[i]];
+          ctx.fillStyle =
+            k > 0.02
+              ? "rgb(" +
+                Math.round(t[0] + (warm[0] - t[0]) * k) +
+                "," +
+                Math.round(t[1] + (warm[1] - t[1]) * k) +
+                "," +
+                Math.round(t[2] + (warm[2] - t[2]) * k) +
+                ")"
+              : o.pixel!.tones[tones[i]];
+          const size = dots[j + 6];
+          ctx.fillRect(x - size / 2, y - size / 2, size, size);
+          continue;
+        }
         ctx.fillStyle =
           k > 0.02
             ? "rgb(" +

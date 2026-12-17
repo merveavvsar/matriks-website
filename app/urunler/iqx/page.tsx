@@ -122,7 +122,7 @@ export default function IqxPage() {
           />
         </div>
         {/* Sık sorulan sorular (Figma 5639:70891): açık tema, ortalı görünüm (80px boşluk, 900px liste); ana sayfadaki
-            sorular. TODO: "Tüm soruları gör" linki geçici */}
+            sorular. "Tüm soruları gör" Eğitim > SSS sayfasına gider (kullanıcı isteği, 2026-12-16) */}
         <FaqSection
           centered
           gap={80}
@@ -130,12 +130,12 @@ export default function IqxPage() {
           id="sss"
           title="Sık sorulan sorular"
           description="Aradığınız cevabı bulamadınız mı?"
-          link={{ label: "Tüm soruları gör", href: "#sss" }}
+          link={{ label: "Tüm soruları gör", href: "/egitim/sikca-sorulan-sorular" }}
           items={faqs}
         />
-        {/* Uygulamayı indir (Figma 5288:10160): görselli zemin, açık yazı. TODO: açıklama Figma'da yer tutucu (lorem
-            ipsum) → önceki metin */}
-        <div data-theme="default">
+        {/* Uygulamayı indir (Figma 5288:10160): iletişim bölümü gibi açık tema, muted zemin ve piksel manzara. TODO:
+            açıklama Figma'da yer tutucu (lorem ipsum) → önceki metin */}
+        <div data-theme="inverse">
           <DownloadSection
             id="indir"
             title="Kendine ait bir yatırım alanı"

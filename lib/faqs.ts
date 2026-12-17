@@ -35,6 +35,37 @@ export const faqs: FaqItem[] = [
   },
 ];
 
+// Ana sayfadaki sık sorulan sorular (Figma "Section: SSK" 5493:50354, 2026-12-03): sorular Figma'dan; ürün sayfaları
+// yukarıdaki `faqs` listesini kullanmaya devam eder
+// TODO: Cevaplar Figma'da yok, geçici; gerçek içerikle güncellenecek
+export const homeFaqs: FaqItem[] = [
+  {
+    question: "Matriks nedir?",
+    answer:
+      "Matriks, yatırımcılara ve kurumlara uzun yıllardır gerçek zamanlı veri, analiz ve işlem altyapısı sunan bir finansal teknoloji şirketidir.",
+  },
+  {
+    question: "Matriks kimlere hizmet verir?",
+    answer:
+      "Bireysel yatırımcılardan aracı kurumlara, bankalardan kurumsal müşterilere kadar piyasada karar vermesi gereken herkese hizmet verir.",
+  },
+  {
+    question: "Matriks yalnızca Borsa İstanbul verilerini mi sunar?",
+    answer:
+      "Hayır. Borsa İstanbul'un yanında döviz, altın, emtia, kripto ve yurt dışı piyasalara ait veriler de sunulur; kapsam aboneliğinize göre değişir.",
+  },
+  {
+    question: "Matriks ücretli mi, ücretsiz deneme imkânı var mı?",
+    answer:
+      "Ürünlerimiz abonelik esaslıdır. Bireysel ürünlerimizi deneme sürümüyle ücretsiz inceleyebilir, size uygun paketi seçebilirsiniz.",
+  },
+  {
+    question: "Matriks’i hangi platformlarda kullanabilirim?",
+    answer:
+      "Masaüstünde MatriksIQ ve Prime, tarayıcıda WebTrader, mobilde Matriks Mobile IQ ve IQx ile; tek hesapla tüm platformlara giriş yapabilirsiniz.",
+  },
+];
+
 // Piyasalar sayfasındaki sık sorulan sorular (kullanıcı isteği; Figma'da yok)
 // TODO: Sorular ve cevaplar geçici; gerçek içerikle güncellenecek
 export const marketFaqs: FaqItem[] = [
@@ -67,5 +98,48 @@ export const marketFaqs: FaqItem[] = [
     question: "Bu sayfadaki bilgiler yatırım tavsiyesi mi?",
     answer:
       "Hayır. Buradaki veriler yalnızca bilgilendirme amaçlıdır ve yatırım danışmanlığı kapsamında değildir.",
+  },
+];
+
+// Veri ve içerik sağlayıcı servisler sayfası: eski sitedeki (matriksdata.com → Ürünlerimiz → Kurumsal Hizmet ve Servisler →
+// Veri ve İçerik Sağlayıcı Servisler) "Sıkça Sorulan Sorular" bölümünün metinleri, olduğu gibi
+export const dataServicesFaqs: FaqItem[] = [
+  {
+    question: "Bireysel veya kurumsal kullanım için API ile veri aktarımı yapabilir miyim?",
+    answer: "Evet, bireysel veya kurumsal kullanıma uygun veri servislerimiz satılmaktadır.",
+  },
+  {
+    question: "API hizmetiniz için fiyatlarınız nasıl belirlenmektedir?",
+    answer: "Sağlanacak verinin kapsamına, canlı/gecikmeli olmasına ve yazılımına göre değişmektedir.",
+  },
+  {
+    question: "API hizmeti fiyat teklifinizi nasıl alabilirim?",
+    answer:
+      "İletişim sayfamızdaki form üzerinden istediğiniz veri içeriğinin detaylarını ileterek fiyat teklifi alabilirsiniz.",
+  },
+  {
+    question: "API ile sağladığım verileri uygulama geliştirmekte kullanabilir miyim?",
+    answer: "Evet, Borsa’nın gösterimli veri kullanımı kurallarına uyumlu şekilde kullanabilirsiniz.",
+  },
+  {
+    question: "API servislerini satın almadan test etme imkanı bulunmakta mıdır?",
+    answer:
+      "Evet, iletişim sayfamızdaki form üzerinden istediğiniz veri içeriğinin detaylarını ileterek test süreci başlatabilirsiniz.",
+  },
+  {
+    question: "API ile sağladığım verileri yeniden dağıtma imkanı bulunmakta mıdır?",
+    answer: "Sağlanan verilerin yeniden dağıtma opsiyonu ile sağlanmamaktadır.",
+  },
+  {
+    question: "API olarak hangi teknolojiler ile veri aktarımı yapılmaktadır?",
+    answer: "XML web servis, MQTT/socket ve Rest API servisleri ile veri sağlanmaktadır.",
+  },
+  {
+    question: "API dokümantasyonunuz bulunmakta mıdır?",
+    answer: "API servislerimize ait teknik detaylara bu portaldan ulaşabilirsiniz.",
+  },
+  {
+    question: "API ile veri satın aldığımda ek herhangi bir ödeme yapmam gerekir mi?",
+    answer: "Sağlanan verinin içeriğine göre Borsa İstanbul tarafından belirlenen lisans ücretleri uygulanmaktadır.",
   },
 ];

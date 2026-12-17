@@ -48,42 +48,17 @@
   --animate-hero-word: hero-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   --animate-hero-fade: hero-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 
-  /* Yıldızlar (hero ve Matriks AI; referans video): yukarıdan uzun bir çizgi gibi düşüp yerine oturur, bir süre parlar,
-     söner ve döngü tekrar eder (kullanıcı isteği: düşme animasyonu sürekli). Süre ve gecikme bileşende yıldız başına */
-  --animate-star-rain: star-rain 6s cubic-bezier(0.22, 1, 0.36, 1) infinite backwards;
-  --animate-hero-star-twinkle: hero-star-twinkle 3s ease-in-out infinite;
+  /* Gökyüzü pikselleri (hero ve Matriks AI; önceki düşen yıldızların yerine): yerinde yumuşakça belirip söner.
+     En yüksek parlaklık (--pixel-peak), süre ve gecikme bileşende piksel başına */
+  --animate-sky-pixel: sky-pixel 6s ease-in-out infinite;
 
-  @keyframes star-rain {
-    0% {
-      opacity: 0;
-      transform: translateY(-140px) scaleY(10);
-    }
-    6% {
-      opacity: 1;
-    }
-    24% {
-      opacity: 1;
-      transform: none;
-    }
-    80% {
-      opacity: 1;
-      transform: none;
-    }
-    100% {
-      opacity: 0;
-      transform: none;
-    }
-  }
-
-  @keyframes hero-star-twinkle {
+  @keyframes sky-pixel {
     0%,
     100% {
-      opacity: 0.25;
-      transform: scale(0.7);
+      opacity: 0;
     }
     50% {
-      opacity: 1;
-      transform: scale(1.2);
+      opacity: var(--pixel-peak, 0.8);
     }
   }
 
@@ -228,6 +203,45 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    /* Qodi yan paneli masaüstünde sayfanın yanına açılır: içerik panel kadar daralır (components/qodi/qodi-panel.tsx) */
+    margin-right: var(--qodi-panel-w, 0px);
+    transition: margin-right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
+    }
+  }
+
+  /* Qodi yan panelinin genişliği sürüklenirken sayfa ve navbar imleci gecikmeden izler; metin seçilmez */
+  html.qodi-resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  html.qodi-resizing body,
+  html.qodi-resizing header,
+  html.qodi-resizing header > *,
+  html.qodi-resizing .qodi-overlay-frame {
+    transition: none !important;
+  }
+
+  /* Qodi overlay'i açıkken (components/qodi/qodi-overlay.tsx; kullanıcı isteği, 2026-12-11) navbar satırı soluklaşıp
+     gizlenir ve tıklanamaz; piyasa şeridi kalır. Overlay panelle aynı üst hizadan (şeridin altından) başlar */
+  html.qodi-overlay-open body > header {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
+    pointer-events: none;
+  }
+
+  html.qodi-overlay-open body > header > :not([aria-label="Piyasa verileri"]) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s;
   }
 
   h1,
@@ -284,3 +298,17 @@ html.lenis body {
   }
 }
 
+/* Qodi cevabının oluşması: satır / kart aşağıdan hafif kayarak, görsel bulanıktan netleşerek (kullanıcı isteği,
+   2026-12-11). Bileşen satır içi stille kullanır (components/qodi/answer-build.tsx); @theme dışında, her zaman çıkar */
+@keyframes qodi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes qodi-unblur {
+  from {
+    opacity: 0.4;
+    filter: blur(14px);
+  }
+}

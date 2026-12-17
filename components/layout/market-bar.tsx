@@ -72,8 +72,8 @@ function Change({ value }: { value: number }) {
 // ikincil); kaymaz. Etikete tıklayınca tam genişlikte panel açılır (üstte 48px, altta 24px): 1232px'lik alanda solda
 // çizgili 4 eşit sütun (Endeksler, Döviz, Emtia, Hisseler; yanlarda 10 / 32px, son sütunun sağında da çizgi): etiket
 // (12/14 Geist Mono, ikincil), 24px altında satırlar (aralarında 6px: ad, 16px aralıkla değişim ve 65px'lik sağa yaslı
-// fiyat), en altta sıra numarası (11/14, soluk); 24px altında not ve "Tüm piyasalar ›" linki. Arkada 6px bulanık koyu
-// katman. Esc ve dışarı tıklama kapatır. Telefonda gizli
+// fiyat), en altta sıra numarası (11/14, soluk); 24px altında not ve "Tüm piyasalar ›" linki. Arkada katman yok, panel
+// doğrudan sayfanın üstünde açılır (kullanıcı isteği, 2026-12-09). Esc ve dışarı tıklama kapatır. Telefonda gizli
 // collapsed: navbar kompakt / gizliyken şerit ekranın dışında; panel kapanır, klavye odağı almaz
 export function MarketBar({ className, collapsed = false }: { className?: string; collapsed?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -112,17 +112,6 @@ export function MarketBar({ className, collapsed = false }: { className?: string
       inert={collapsed}
       className={cn("relative z-10 hidden text-foreground md:block", className)}
     >
-      {/* Panel açıkken sayfanın üzerinde koyu katman; navbar menüleri gibi 6px bulanıklık (kullanıcı isteği). Tıklayınca
-          kapanır */}
-      <div
-        aria-hidden="true"
-        onClick={() => setOpen(false)}
-        className={cn(
-          "fixed inset-0 -z-10 bg-overlay backdrop-blur-[6px] transition-[opacity,visibility] duration-200 motion-reduce:transition-none",
-          open ? "visible opacity-100" : "invisible opacity-0"
-        )}
-      />
-
       <div className="border-b border-secondary-border bg-background">
         {/* İçerik navbar gibi 1232px'lik alanda */}
         <div className="mx-auto flex h-[calc(var(--ticker-height)-1px)] w-full max-w-[calc(1232px+2*var(--container-padding))] items-center justify-between gap-10 px-(--container-padding)">

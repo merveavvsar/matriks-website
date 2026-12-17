@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { AiStack } from "@/components/home/ai-stack";
-import { FallingStars } from "@/components/home/falling-stars";
+import { TwinklingPixels } from "@/components/home/twinkling-pixels";
 import { AI_STARS } from "@/lib/hero-scene";
 import { cn } from "@/lib/utils";
 
@@ -142,9 +142,9 @@ export function AiScrollSection({
               className="absolute inset-0"
               style={{ backgroundImage: reduce ? skyGradient(2) : skyBg }}
             />
-            {/* Yıldızlar (Figma "Dots", grup %30 saydam): hero'daki gibi sürekli düşüp parlar */}
+            {/* Gökyüzü pikselleri (Figma "Dots" konumlarında, grup yarı saydam): hero'daki gibi yumuşakça yanıp söner */}
             <div className="absolute inset-0 opacity-50">
-              <FallingStars stars={AI_STARS} sceneWidth={SW} sceneHeight={SH} />
+              <TwinklingPixels stars={AI_STARS} sceneWidth={SW} sceneHeight={SH} />
             </div>
           </motion.div>
         </div>

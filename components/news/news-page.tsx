@@ -29,7 +29,7 @@ import {
   type NewsArticle,
   type Video,
 } from "@/lib/news";
-import { dataHeadRowClass, dataRowClass, dataTableClass } from "@/lib/stock-layout";
+import { dataHeadRowClass, dataRowClass, dataTableClass, mutedSurfaceClass } from "@/lib/stock-layout";
 import { cn } from "@/lib/utils";
 
 export type CompanyNewsWithStock = CompanyNews & { name: string; change: number | null };
@@ -100,7 +100,8 @@ function BreakingNews() {
   return (
     <section
       aria-label="Son dakika"
-      className="mt-6 flex h-12 items-center gap-3 overflow-hidden rounded-full bg-(--color-orange-500-a10) pl-1.5"
+      // Kategori sekmelerinin 36px altında (Figma güncellemesi, 2026-12-10; önce 24px)
+      className="mt-9 flex h-12 items-center gap-3 overflow-hidden rounded-full bg-(--color-orange-500-a10) pl-1.5"
     >
       {/* Figma 5858:9818: şerit turuncu %15, rozet dolu turuncu (Warning, orange 500), beyaz nokta + yazı, kırmızı ping */}
       <span className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-(--color-orange-500) px-3.5 text-[13px] leading-[18px] font-semibold tracking-[-0.13px] text-(--color-white)">
@@ -162,17 +163,28 @@ function Featured({ items }: { items: NewsArticle[] }) {
       <h2 id="one-cikanlar" className="sr-only">
         Öne çıkanlar
       </h2>
-      <article className="flex min-w-0 flex-col gap-5 rounded-[24px] border border-secondary-border p-4 md:p-6">
+      {/* Beyaz kart: sayfa zemini artık soluk (Figma güncellemesi, 2026-12-10) */}
+      <article className="flex min-w-0 flex-col gap-5 rounded-[24px] border border-secondary-border bg-background p-4 md:p-6">
         <div className="relative">
           <a href={current.href} className="group block" aria-label={current.title}>
             <Thumb src={current.image} className="aspect-video w-full rounded-[20px]" />
           </a>
           {count > 1 && (
             <>
-              <button type="button" aria-label="Önceki haber" onClick={() => go(-1)} className={cn(arrowClass, "left-4")}>
+              <button
+                type="button"
+                aria-label="Önceki haber"
+                onClick={() => go(-1)}
+                className={cn(arrowClass, "left-4")}
+              >
                 <ChevronLeft aria-hidden="true" strokeWidth={2} className="size-5" />
               </button>
-              <button type="button" aria-label="Sonraki haber" onClick={() => go(1)} className={cn(arrowClass, "right-4")}>
+              <button
+                type="button"
+                aria-label="Sonraki haber"
+                onClick={() => go(1)}
+                className={cn(arrowClass, "right-4")}
+              >
                 <ChevronRight aria-hidden="true" strokeWidth={2} className="size-5" />
               </button>
             </>
@@ -275,10 +287,15 @@ function VideoCard({ v, color }: { v: Video; color: string }) {
  *  başlık "Videolar" (kullanıcı isteği; Figma'da "Matriks YouTube") ve karşısında kanal linki. Videolar eşit boyutta yan yana
  *  (kullanıcı isteği: 3 video, aralarında 32px; tablette 2, telefonda 1 sütun). Tıklayınca YouTube açılır */
 function Videos() {
+  // Dikey boşluk 100px (Figma güncellemesi, 2026-12-10); üstteki boşluk artık üst bölümün alt boşluğu (pb-20)
   return (
-    <section aria-labelledby="videolar" data-theme="default" className="mt-20 bg-background py-24 text-foreground">
+    <section aria-labelledby="videolar" data-theme="default" className="bg-background py-[100px] text-foreground">
       <div className={containerClass}>
-        <SectionHeader id="videolar" title="Videolar" link={{ label: "YouTube'da izle", href: "#youtube", external: true }} />
+        <SectionHeader
+          id="videolar"
+          title="Videolar"
+          link={{ label: "YouTube'da izle", href: "#youtube", external: true }}
+        />
         <ul className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {videos.slice(0, 3).map((v, i) => (
             <li key={v.id} className="min-w-0">
@@ -300,7 +317,8 @@ function NewsRow({ n }: { n: NewsArticle }) {
     <li className="border-b border-secondary-border">
       <a href={n.href} className="group flex items-center gap-6 py-3">
         <span className="flex min-w-0 flex-1 flex-col gap-[11px]">
-          <span className="text-base leading-[21px] font-medium tracking-[-0.16px] text-foreground transition-colors group-hover:text-foreground-secondary">
+          {/* Başlık 16/25 (Figma güncellemesi, 2026-12-10; önce 16/21) */}
+          <span className="text-base leading-[25px] font-medium tracking-[-0.16px] text-foreground transition-colors group-hover:text-foreground-secondary">
             {n.title}
           </span>
           <NewsMeta category={n.category} time={n.time} />
@@ -408,9 +426,15 @@ function EconCalendar() {
  *  boşluk, altta 1px çizgi, sonuncuda yok): başlık (14/19 SemiBold) ve 8px altında tarih · saat (NewsMeta, kategorisiz; 13/16 Geist Mono) */
 function SectorNews({ indexChanges }: { indexChanges: Record<string, number> }) {
   return (
-    <section aria-labelledby="sektorel-haberler" className="mt-20 bg-background-muted py-[90px]">
+    // Zemin üstteki haber akışıyla aynı soluk zemin (Background Secondary), dikeyde 80px (Figma güncellemesi, 2026-12-10;
+    // önce kendi Background Muted zemini ve 90px)
+    <section aria-labelledby="sektorel-haberler" className="py-20">
       <div className={containerClass}>
-        <SectionHeader id="sektorel-haberler" title="Sektörel haberler" link={{ label: "Tümünü gör", href: "#sektorel" }} />
+        <SectionHeader
+          id="sektorel-haberler"
+          title="Sektörel haberler"
+          link={{ label: "Tümünü gör", href: "#sektorel" }}
+        />
         <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {sectorNews.map((sec) => {
             const change = indexChanges[sec.index];
@@ -421,7 +445,9 @@ function SectorNews({ indexChanges }: { indexChanges: Record<string, number> }) 
                 className="flex min-w-0 flex-col gap-6 rounded-[24px] border border-secondary-border bg-background px-5 pt-5 pb-3"
               >
                 <div className="flex items-center justify-between gap-3 whitespace-nowrap">
-                  <h3 className="text-[17px] leading-[22px] font-medium tracking-[-0.17px] text-foreground">{sec.sector}</h3>
+                  <h3 className="text-[17px] leading-[22px] font-medium tracking-[-0.17px] text-foreground">
+                    {sec.sector}
+                  </h3>
                   <span className="flex items-center gap-1 text-[13px]">
                     <span className="leading-[18px] tracking-[-0.13px] text-foreground-secondary">{sec.index}</span>
                     {change !== undefined && (
@@ -476,7 +502,8 @@ function CompanyNewsGrid({ items }: { items: CompanyNewsWithStock[] }) {
               <span className="flex items-center gap-3">
                 <SymbolAvatar symbol={n.symbol} className="size-9 bg-background text-[11px]" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] leading-5 font-semibold tracking-[-0.15px] text-foreground">
+                  {/* Sembol 15/23, başlık 16/25 (Figma güncellemesi, 2026-12-10) */}
+                  <span className="block text-[15px] leading-[23px] font-semibold tracking-[-0.15px] text-foreground">
                     {n.symbol}
                   </span>
                   <span className="block truncate text-xs leading-4 tracking-[-0.12px] text-foreground-secondary">
@@ -494,7 +521,7 @@ function CompanyNewsGrid({ items }: { items: CompanyNewsWithStock[] }) {
                   </span>
                 )}
               </span>
-              <span className="mt-5 line-clamp-3 flex-1 text-base leading-[21px] font-semibold tracking-[-0.16px] text-foreground">
+              <span className="mt-5 line-clamp-3 flex-1 text-base leading-[25px] font-semibold tracking-[-0.16px] text-foreground">
                 {n.title}
               </span>
               {/* Kategori etiketi yok (kullanıcı isteği): sadece tarih · saat */}
@@ -518,7 +545,8 @@ function SpecialNews() {
   const [tab, setTab] = useState<(typeof SPECIAL_TABS)[number]>("Özel haber");
   const items = tab === "Özel haber" ? specialNews : surveys;
   return (
-    <section aria-labelledby="ozel-haberler" className="mt-20">
+    // Şirket haberlerinin 160px altında (iki bölümün 80'er px boşluğu; Figma güncellemesi, 2026-12-10)
+    <section aria-labelledby="ozel-haberler" className="mt-40">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="ozel-haberler" className={sectionTitleClass}>
           Özel haber ve anketler
@@ -562,7 +590,9 @@ function SymbolCell({ symbol, name }: { symbol: string; name?: string }) {
       <SymbolAvatar symbol={symbol} className="size-7 bg-background-muted text-[10px]" />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold text-foreground">{symbol}</span>
-        {name && <span className="truncate text-xs leading-4 tracking-[-0.12px] text-foreground-secondary">{name}</span>}
+        {name && (
+          <span className="truncate text-xs leading-4 tracking-[-0.12px] text-foreground-secondary">{name}</span>
+        )}
       </span>
     </span>
   );
@@ -591,7 +621,11 @@ function DownloadLink({ url, label }: { url?: string; label: string }) {
  *  başlığı (17/22 SemiBold) ve tablosu. Raporlar sayfada açılmaz, PDF olarak iner (adresi olmayanlar "Yakında") */
 function BrokerSection({ stockNames }: { stockNames: Record<string, string> }) {
   const [tab, setTab] = useState<(typeof BROKER_TABS)[number]>("Analist beklentileri");
-  const cardTitle = { "Analist beklentileri": "Aracı kurum önerileri", "Model portföyler": "Model portföylerde en çok yer alan hisseler", Raporlar: "Raporlar" }[tab];
+  const cardTitle = {
+    "Analist beklentileri": "Aracı kurum önerileri",
+    "Model portföyler": "Model portföylerde en çok yer alan hisseler",
+    Raporlar: "Raporlar",
+  }[tab];
   return (
     <section aria-labelledby="araci-kurum" className="mt-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -627,11 +661,18 @@ function BrokerSection({ stockNames }: { stockNames: Record<string, string> }) {
                       </th>
                       <td className="text-foreground">{r.broker}</td>
                       <td>
-                        <span className={cn("rounded-full px-2 py-0.5 text-xs leading-4 font-medium whitespace-nowrap", toneClass[r.tone])}>
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-xs leading-4 font-medium whitespace-nowrap",
+                            toneClass[r.tone]
+                          )}
+                        >
                           {r.rating}
                         </span>
                       </td>
-                      <td className="text-right font-semibold text-foreground tabular-nums">₺{num2.format(r.target)}</td>
+                      <td className="text-right font-semibold text-foreground tabular-nums">
+                        ₺{num2.format(r.target)}
+                      </td>
                       <td className="text-right text-foreground-muted tabular-nums">{r.date}</td>
                       <td className="text-right">
                         {r.reportUrl && <DownloadLink url={r.reportUrl} label={`${r.symbol} raporunu indir`} />}
@@ -669,8 +710,14 @@ function BrokerSection({ stockNames }: { stockNames: Record<string, string> }) {
                         </td>
                         <td>
                           <span className="flex items-center gap-3">
-                            <span aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-background-muted">
-                              <span className="block h-full rounded-full bg-primary" style={{ width: `${ratio * 100}%` }} />
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 flex-1 overflow-hidden rounded-full bg-background-muted"
+                            >
+                              <span
+                                className="block h-full rounded-full bg-primary"
+                                style={{ width: `${ratio * 100}%` }}
+                              />
                             </span>
                             <span className="w-14 text-right font-mono text-[13px] text-foreground tabular-nums">
                               %{num2.format(ratio * 100)}
@@ -728,6 +775,9 @@ function BrokerSection({ stockNames }: { stockNames: Record<string, string> }) {
 // --- Sayfa ---
 
 const ALL = "Tümü";
+/** Aracı kurum önerileri ve raporlar bölümü Figma'da gizlendi (Figma güncellemesi, 2026-12-10): bileşen duruyor,
+ *  sayfada gösterilmiyor. Geri açmak için true yapın */
+const SHOW_BROKER_SECTION = false;
 
 /**
  * Matriks Haber (kullanıcı isteği; Figma'da yok, site diliyle tasarlandı). Sırayla: kategori sekmeleri, son dakika
@@ -749,70 +799,81 @@ export function NewsPage({ data, header }: { data: NewsPageData; header: ReactNo
 
   return (
     <>
-      <div className={cn(containerClass, "pt-[calc(var(--nav-height)+32px)]")}>
-        {header}
-        <div className="mt-8 flex">
-          <PillTabs
-            label="Haber kategorileri"
-            tabs={tabs.map((label) => ({ label }))}
-            active={tabs.indexOf(category)}
-            onSelect={(i) => setCategory(tabs[i])}
-          />
+      {/* Figma güncellemesi (2026-12-10): üst bölüm, haber akışı ve sektörel haberler soluk zeminde (Background
+          Secondary; seçili hap sekme beyaz + çerçeveli, kartlar beyaz), şirket haberleri ve özel haberler beyaz zeminde.
+          Bölümler arası boşluklar 80px */}
+      <div className={mutedSurfaceClass}>
+        <div className={cn(containerClass, "pt-[calc(var(--nav-height)+32px)] pb-20")}>
+          {header}
+          <div className="mt-8 flex">
+            <PillTabs
+              label="Haber kategorileri"
+              tabs={tabs.map((label) => ({ label }))}
+              active={tabs.indexOf(category)}
+              onSelect={(i) => setCategory(tabs[i])}
+              size="lg"
+            />
+          </div>
+          <BreakingNews />
+          <Featured items={featured} />
         </div>
-        <BreakingNews />
-        <Featured items={featured} />
       </div>
 
       <Videos />
 
-      <div className={containerClass}>
-        <AdSlot size="1232 × 160" className="mt-20 h-[120px] md:h-[160px]" />
+      <div className={mutedSurfaceClass}>
+        <div className={cn(containerClass, "py-20")}>
+          <AdSlot size="1232 × 160" className="h-[120px] md:h-[160px]" />
 
-        <div className="mt-20 grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <section aria-labelledby="tum-haberler" className="min-w-0">
-            {/* Başlık "Öne çıkanlar" (kullanıcı isteği); liste sembol detayındaki haber listesiyle aynı, başlığın 24px altında */}
-            <SectionHeader id="tum-haberler" title="Öne çıkanlar" link={{ label: "Tümünü gör", href: "#tum-haberler-liste" }} />
-            {all.length ? (
-              <ul className="mt-6">
-                {all.map((n, i) => (
-                  <Fragment key={n.id}>
-                    <NewsRow n={n} />
-                    {/* Liste içi reklam (Figma: 4. haberden sonra, 118px) */}
-                    {i === 3 && all.length > 4 && (
-                      <li className="py-8">
-                        <AdSlot size="804 × 118" className="h-[118px]" />
-                      </li>
-                    )}
-                  </Fragment>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-6 border-y border-secondary-border py-12 text-center text-sm text-foreground-muted">
-                {category} kategorisinde henüz haber yok.
-              </p>
-            )}
-          </section>
-          {/* Sağ kolon: masaüstünde kaydırırken sabit kalır */}
-          <div className="flex flex-col gap-6 lg:sticky lg:top-6">
-            <StocksWidget
-              gainers={data.gainers}
-              losers={data.losers}
-              gainersHref={data.gainersHref}
-              losersHref={data.losersHref}
-            />
-            <EconCalendar />
-            <AdSlot size="380 × 316" className="aspect-[6/5]" />
+          <div className="mt-20 grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <section aria-labelledby="tum-haberler" className="min-w-0">
+              {/* Başlık "Öne çıkanlar" (kullanıcı isteği); liste sembol detayındaki haber listesiyle aynı, başlığın 24px altında */}
+              <SectionHeader
+                id="tum-haberler"
+                title="Öne çıkanlar"
+                link={{ label: "Tümünü gör", href: "#tum-haberler-liste" }}
+              />
+              {all.length ? (
+                <ul className="mt-6">
+                  {all.map((n, i) => (
+                    <Fragment key={n.id}>
+                      <NewsRow n={n} />
+                      {/* Liste içi reklam (Figma: 4. haberden sonra, 118px) */}
+                      {i === 3 && all.length > 4 && (
+                        <li className="py-8">
+                          <AdSlot size="804 × 118" className="h-[118px]" />
+                        </li>
+                      )}
+                    </Fragment>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-6 border-y border-secondary-border py-12 text-center text-sm text-foreground-muted">
+                  {category} kategorisinde henüz haber yok.
+                </p>
+              )}
+            </section>
+            {/* Sağ kolon: masaüstünde kaydırırken sabit kalır */}
+            <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+              <StocksWidget
+                gainers={data.gainers}
+                losers={data.losers}
+                gainersHref={data.gainersHref}
+                losersHref={data.losersHref}
+              />
+              <EconCalendar />
+              <AdSlot size="380 × 316" className="aspect-[6/5]" />
+            </div>
           </div>
         </div>
 
+        <SectorNews indexChanges={data.indexChanges} />
       </div>
 
-      <SectorNews indexChanges={data.indexChanges} />
-
-      <div className={cn(containerClass, "pb-[120px]")}>
+      <div className={cn(containerClass, "pb-20")}>
         <CompanyNewsGrid items={data.companyNews} />
         <SpecialNews />
-        <BrokerSection stockNames={data.stockNames} />
+        {SHOW_BROKER_SECTION && <BrokerSection stockNames={data.stockNames} />}
       </div>
     </>
   );

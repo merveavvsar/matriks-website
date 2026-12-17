@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContactIntro, ContactOffices } from "@/components/kurumsal/contact";
-import { ContactForm } from "@/components/kurumsal/contact-form";
+import { IletisimForm } from "@/components/kurumsal/iletisim-form";
 import { KurumsalContent } from "@/components/kurumsal/kurumsal-content";
 import {
   contactIntro,
@@ -36,7 +36,7 @@ export default function ContactPage() {
       />
       <div data-scene-end />
       <div data-theme="inverse" className="scroll-mt-[var(--nav-height)]" id={FORM_ID}>
-        <ContactForm
+        <IletisimForm
           title="Talep gönderin"
           products={contactProducts}
         />

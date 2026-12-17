@@ -1,12 +1,14 @@
 import { StoreButton, type StoreLink } from "@/components/iqx/iqx-hero";
+import { ContactLandscape } from "@/components/kurumsal/contact-landscape";
 import { cn } from "@/lib/utils";
 
 const IMG = "/images/iqx/download";
 
-// Uygulamayı indir (Figma "Section: Uygulamayı İndir" 5288:10160): tam genişlikte gökyüzü ve kayalar görseli (1920 ×
-// 498, Figma'dan), üstte 100px, altta 120px. Ortada 93px'lik uygulama ikonu (25px köşe), 32px altında başlık (35/44
-// SemiBold, açık renk), 12px altında açıklama (16/21 Medium, en fazla 610px), 32px altında mağaza butonları (aralarında
-// 12px): App Store koyu, Google Play beyaz (açık tema butonları)
+// Uygulamayı indir (Figma "Section: Uygulamayı İndir" 5288:10160): üstte 100px, altta 120px (dar ekranda 200px).
+// Zemin iletişim bölümündeki gibi (kullanıcı isteği, 2026-12-08): Background Muted ve aynı piksel manzara (6px'lik
+// pikseller, aynı renkler); sırt farklı: iki yanda yüksek tepeler, ortada alçak vadi, yazı ve butonlar vadinin üstünde.
+// Ortada 93px'lik uygulama ikonu (25px köşe), 32px altında başlık (35/44 SemiBold), 12px altında açıklama (16/21 Medium,
+// en fazla 610px), 32px altında mağaza butonları (aralarında 12px): App Store koyu, Google Play beyaz
 export function DownloadSection({
   id,
   title,
@@ -26,21 +28,13 @@ export function DownloadSection({
     <section
       id={id}
       className={cn(
-        "relative overflow-hidden bg-background px-(--container-padding) pt-[100px] pb-[120px] text-foreground",
+        "relative min-h-[700px] overflow-hidden bg-background-muted px-(--container-padding) pt-[100px] pb-[200px] text-foreground md:pb-[120px]",
         className
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`${IMG}/bg.jpg`}
-        srcSet={`${IMG}/bg-1920.jpg 1920w, ${IMG}/bg.jpg 3840w`}
-        sizes="100vw"
-        alt=""
-        width={3840}
-        height={996}
-        loading="lazy"
-        className="pointer-events-none absolute inset-0 size-full max-w-none object-cover select-none"
-      />
+      <div className="pointer-events-none absolute inset-0">
+        <ContactLandscape variant="valley" />
+      </div>
       <div className="relative mx-auto flex w-full max-w-[1232px] flex-col items-center gap-8 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={icon} alt="" width={260} height={260} loading="lazy" className="size-[93px] rounded-[25px]" />

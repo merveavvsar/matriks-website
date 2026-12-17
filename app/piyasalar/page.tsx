@@ -116,13 +116,13 @@ export default function MarketsPage() {
         </div>
         </div>
         {/* Sık sorulan sorular (Figma 5892:9939 / 5907:27468): beyaz zeminli (üstteki bölüm soluk), ortalı görünüm, üstte
-            ve altta 200px. TODO: "Tüm soruları gör" linki geçici */}
+            ve altta 200px. "Tüm soruları gör" Eğitim > SSS sayfasına gider (kullanıcı isteği, 2026-12-16) */}
         <FaqSection
           centered
           id="sss"
           title="Sık sorulan sorular"
           description="Aradığınız cevabı bulamadınız mı?"
-          link={{ label: "Tüm soruları gör", href: "#sss" }}
+          link={{ label: "Tüm soruları gör", href: "/egitim/sikca-sorulan-sorular" }}
           items={marketFaqs}
         />
       </main>

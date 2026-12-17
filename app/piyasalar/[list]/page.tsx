@@ -47,14 +47,14 @@ export default async function MarketListPage({ params }: { params: Promise<Param
           </div>
           {/* Sık sorulan sorular (kullanıcı isteği; Piyasalar sayfasındakiyle aynı bölüm ve sorular): bölümlerin detay
               sayfalarında footer'ın üstünde, beyaz zeminli (üstteki bölüm soluk). Not: Figma'daki detay sayfalarında
-              (5903:19851 …) SSS yok. TODO: "Tüm soruları gör" linki geçici */}
+              (5903:19851 …) SSS yok. "Tüm soruları gör" Eğitim > SSS sayfasına gider (kullanıcı isteği, 2026-12-16) */}
           {list.faq && (
             <FaqSection
               centered
               id="sss"
               title="Sık sorulan sorular"
               description="Aradığınız cevabı bulamadınız mı?"
-              link={{ label: "Tüm soruları gör", href: "#sss" }}
+              link={{ label: "Tüm soruları gör", href: "/egitim/sikca-sorulan-sorular" }}
               items={marketFaqs}
             />
           )}
